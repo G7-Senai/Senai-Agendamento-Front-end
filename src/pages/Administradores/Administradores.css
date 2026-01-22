@@ -1,0 +1,81 @@
+/* Layout Base (reutiliza classes globais se já existirem, mas reforçamos aqui) */
+.page-header { margin-bottom: 25px; }
+.page-header h1 { font-size: 24px; color: #111827; margin: 0; font-weight: 700; }
+.page-header p { color: #6B7280; font-size: 14px; margin-top: 5px; }
+
+/* Card Principal */
+.main-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #E5E7EB;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.card-header-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px;
+}
+.card-header-row h2 { font-size: 18px; color: #111827; margin: 0; }
+.subtitle { font-size: 13px; color: #6B7280; margin-top: 4px; }
+
+/* Botão Azul SENAI -> Laranja Hover */
+.btn-primary {
+    background: #00458E; 
+    color: white; border: none;
+    padding: 10px 20px; border-radius: 6px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+}
+.btn-primary:hover { background: #EF4910; }
+
+/* Barra de Busca */
+.search-bar-full { position: relative; margin-bottom: 25px; }
+.search-bar-full input {
+    width: 100%; padding: 12px 12px 12px 40px;
+    border: 1px solid #E5E7EB; border-radius: 8px;
+    font-size: 14px; outline: none; background: white;
+}
+.search-bar-full input:focus { border-color: #00458E; box-shadow: 0 0 0 3px rgba(0, 69, 142, 0.1); }
+.search-bar-full i {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF;
+}
+
+/* Tabela */
+.table-responsive { overflow-x: auto; }
+.custom-table { width: 100%; border-collapse: collapse; }
+.custom-table th {
+    text-align: left; padding: 12px 16px; font-size: 11px; color: #6B7280;
+    text-transform: uppercase; font-weight: 600;
+    border-bottom: 1px solid #E5E7EB; background: #F9FAFB;
+}
+.custom-table td {
+    padding: 16px; border-bottom: 1px solid #F3F4F6;
+    font-size: 14px; color: #111827; vertical-align: middle;
+}
+
+/* Célula de Usuário com Avatar */
+.user-cell { display: flex; align-items: center; gap: 12px; }
+.avatar-small {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+}
+.avatar-small.blue-bg { background-color: #00458E; }
+
+/* Badges */
+.badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
+
+.badge-admin { background: #E5F0FA; color: #00458E; border: 1px solid #BFDBFE; }
+.badge-active { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.badge-inactive { background: #F3F4F6; color: #6B7280; border: 1px solid #E5E7EB; }
+
+.text-muted { color: #6B7280; font-size: 13px; }
+
+/* Ações */
+.actions-cell { text-align: right; }
+.actions-cell i { margin-left: 12px; cursor: pointer; color: #9CA3AF; font-size: 15px; }
+.actions-cell i:hover { color: #EF4910; }
+
+.card-footer-info { margin-top: 20px; font-size: 13px; color: #6B7280; }

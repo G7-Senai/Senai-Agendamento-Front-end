@@ -1,0 +1,193 @@
+/* Variáveis de Cor da Nova Marca */
+:root {
+  --senai-blue-new: #00458E; /* Azul Clássico/Novo */
+  --senai-orange-new: #EF4910; /* Laranja Oficial do 'i' */
+  --bg-gray: #F0F2F5;
+  --text-dark: #1F2937;
+}
+
+/* Fundo da Tela (Cinza Claro Profissional) */
+.login-background {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-gray);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo */
+.senai-logo {
+  height: 60px; /* Ajuste conforme o tamanho da sua imagem */
+  margin-bottom: 20px;
+  display: block;
+}
+
+/* Textos do Cabeçalho */
+.login-header {
+  text-align: center;
+  margin-bottom: 30px;
+  color: var(--senai-blue-new);
+}
+
+.login-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.login-header p {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 5px;
+  color: #555;
+}
+
+/* Card Branco */
+.login-card {
+  background: white;
+  width: 100%;
+  border-radius: 12px;
+  padding: 40px 35px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* Sombra suave */
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+.login-card h2 {
+  font-size: 18px;
+  color: var(--text-dark);
+  text-align: center;
+  margin-bottom: 25px;
+  font-weight: 600;
+}
+
+/* Inputs Estilizados */
+.input-group {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.input-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.custom-input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+  background-color: #fff;
+  color: #333;
+}
+
+/* Efeito de foco azul quando clica */
+.custom-input:focus {
+  border-color: var(--senai-blue-new);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 69, 142, 0.1);
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.show-pass-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9CA3AF;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.forgot-link {
+  text-align: right;
+  margin-bottom: 25px;
+}
+
+.forgot-link a {
+  color: var(--senai-blue-new);
+  font-size: 12px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forgot-link a:hover {
+  text-decoration: underline;
+}
+
+/* Botão Azul SENAI -> Laranja no Hover */
+.btn-senai-blue {
+  width: 100%;
+  padding: 14px;
+  background-color: var(--senai-blue-new);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-senai-blue:hover {
+  background-color: var(--senai-orange-new); /* Vira Laranja ao passar o mouse */
+}
+
+.btn-senai-blue:active {
+  transform: scale(0.98);
+}
+
+/* Rodapé */
+.footer-text {
+  margin-top: 40px;
+  font-size: 11px;
+  color: #6B7280;
+  text-align: center;
+}
+
+/* Botão Ajuda */
+.help-fab {
+  position: absolute;
+  bottom: 25px;
+  right: 25px;
+  background-color: var(--senai-blue-new);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 69, 142, 0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.help-fab:hover {
+  background-color: var(--senai-orange-new);
+  transform: translateY(-2px);
+}
