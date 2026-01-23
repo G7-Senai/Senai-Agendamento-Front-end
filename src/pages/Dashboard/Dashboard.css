@@ -2,9 +2,8 @@
 .dashboard-layout {
     display: flex;
     height: 100vh;
-    background-color: #F3F4F6;
+    background-color: #F8F9FA; /* Fundo levemente cinza */
     font-family: 'Inter', sans-serif;
-    overflow: hidden;
 }
 
 .content-area {
@@ -13,108 +12,104 @@
     overflow-y: auto;
 }
 
-/* Cabeçalho */
-.top-header {
+/* Header */
+.dashboard-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end; /* Alinha o select com o texto */
     margin-bottom: 30px;
 }
-.top-header h1 { font-size: 24px; color: #111827; margin: 0 0 4px 0; font-weight: 700; }
-.top-header p { color: #6B7280; font-size: 14px; margin: 0; }
 
-.unit-badge {
-    background: white;
-    border: 1px solid #E5E7EB;
-    padding: 8px 16px;
+.header-titles h1 { font-size: 26px; color: #111827; margin: 0; font-weight: 700; }
+.header-titles p { color: #6B7280; font-size: 14px; margin: 4px 0 0 0; }
+
+.header-filter label { display: block; font-size: 12px; color: #6B7280; margin-bottom: 4px; text-align: right; }
+.unit-select {
+    padding: 8px 12px;
+    border: 1px solid #D1D5DB;
     border-radius: 6px;
-    font-size: 13px;
+    background: white;
     color: #374151;
-    display: flex; align-items: center; gap: 8px;
-    cursor: pointer;
+    font-size: 14px;
+    min-width: 200px;
+    outline: none;
 }
 
-/* --- CARDS DE ESTATÍSTICAS --- */
+/* GRID DE CARDS */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(4, 1fr); /* 4 colunas iguais */
     gap: 20px;
     margin-bottom: 30px;
 }
 
 .stat-card {
     background: white;
-    padding: 24px;
     border-radius: 12px;
+    padding: 24px;
     border: 1px solid #E5E7EB;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
 }
 
-.icon-box {
-    width: 42px; height: 42px; border-radius: 8px;
+/* Ícones Coloridos */
+.stat-icon-box {
+    width: 48px; height: 48px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 15px; font-size: 18px;
+    font-size: 22px; margin-bottom: 16px;
 }
 
-/* CORES DA MARCA NOS ÍCONES */
-/* Azul SENAI */
-.icon-box.blue { 
-    background: #E5F0FA; 
-    color: #00458E; 
-}
-/* Roxo/Laranja (Destaque secundário) */
-.icon-box.purple { 
-    background: #FFF4E5; /* Fundo Laranja Claro */
-    color: #EF4910;      /* Laranja SENAI */
-}
-/* Laranja/Alerta */
-.icon-box.orange { 
-    background: #FEF2F2; 
-    color: #EF4444; /* Vermelho Alerta */
-}
-/* Verde/Sucesso */
-.icon-box.green { 
-    background: #ECFDF5; 
-    color: #10B981; 
-}
+.stat-icon-box.blue { background: #E5F0FA; color: #3B82F6; }
+.stat-icon-box.green { background: #ECFDF5; color: #10B981; }
+.stat-icon-box.orange { background: #FFF7ED; color: #F97316; }
+.stat-icon-box.red { background: #FEF2F2; color: #EF4444; }
 
-.stat-info span { font-size: 13px; color: #6B7280; display: block; margin-bottom: 5px; }
-.stat-info h3 { font-size: 28px; color: #111827; margin: 0; font-weight: 700; }
-.stat-info small { font-size: 12px; margin-top: 5px; display: block; }
-.stat-info .positive { color: #10B981; }
-.stat-info .critical { color: #EF4444; font-weight: 600; }
-.stat-info .neutral { color: #6B7280; }
+.stat-label { font-size: 13px; color: #6B7280; font-weight: 500; }
+.stat-value { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
+.stat-value h2 { font-size: 28px; color: #111827; margin: 0; font-weight: 700; }
+.stat-total { font-size: 14px; color: #9CA3AF; }
 
-/* --- TABELA --- */
-.table-section {
+.stat-helper { font-size: 12px; color: #6B7280; margin: 6px 0 0 0; }
+.text-blue { color: #3B82F6; }
+
+/* SEÇÃO DO GRÁFICO */
+.chart-section {
     background: white;
     border-radius: 12px;
     border: 1px solid #E5E7EB;
     padding: 24px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
-.section-header { margin-bottom: 20px; }
-.section-header h2 { font-size: 18px; color: #111827; margin: 0; }
+.chart-header { margin-bottom: 20px; }
+.chart-header h3 { font-size: 18px; color: #111827; margin: 0; font-weight: 700; }
+.chart-header p { font-size: 13px; color: #6B7280; margin-top: 4px; }
 
-.custom-table-container { overflow-x: auto; }
-.custom-table { width: 100%; border-collapse: collapse; }
-
-.custom-table th {
-    text-align: left; padding: 12px 16px; font-size: 11px; color: #6B7280;
-    text-transform: uppercase; font-weight: 600;
-    border-bottom: 1px solid #E5E7EB; background: #F9FAFB;
+.chart-legend-label {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; font-size: 12px; color: #00458E; margin-top: 10px; font-weight: 500;
 }
-.custom-table td {
-    padding: 16px; border-bottom: 1px solid #F3F4F6;
-    font-size: 14px; color: #111827; vertical-align: middle;
+.dot-legend { width: 8px; height: 8px; border-radius: 50%; background: #00458E; }
+
+/* Footer do Gráfico (Estatísticas extras) */
+.chart-footer-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #F3F4F6;
 }
 
-.text-muted { color: #6B7280; font-size: 13px; }
-.badge-green { background: #ECFDF5; color: #059669; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid #A7F3D0; }
+.footer-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.footer-stat span { font-size: 12px; color: #6B7280; }
+.footer-stat strong { font-size: 18px; }
 
-/* Ícones de Ação (Lápis) com Hover Laranja */
-.actions-cell i {
-    cursor: pointer; color: #9CA3AF; transition: color 0.2s;
+.footer-stat .text-blue { color: #00458E; }
+.footer-stat .text-green { color: #10B981; }
+.footer-stat .text-orange { color: #F97316; }
+
+/* Responsividade Básica */
+@media (max-width: 1024px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
-.actions-cell i:hover { color: #EF4910; }

@@ -47,8 +47,7 @@ export function Sidebar() {
 
         {/* Texto ao lado igual a FOTO 2 */}
         <div className="sidebar-system-text">
-            <span className="system-title">SISTEMA</span>
-            <span className="system-subtitle">Gestão Integrada</span>
+            <span className="system-subtitle">Reserva de Espaços</span>
         </div>
       </div>
 
