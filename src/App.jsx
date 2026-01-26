@@ -4,8 +4,7 @@ import { Administradores } from './pages/Administradores/Administradores';
 import { Dashboard } from './pages/Dashboard/Dashboard';
 import { Unidades } from './pages/Unidades/Unidades';
 import { Feriados } from './pages/Feriados/Feriados';
-
-// Importações Novas (Corrigidas)
+import Aprovacoes from './pages/Aprovacoes/Aprovacoes';
 import { Salas } from './pages/Salas/Salas';
 import { Usuarios } from './pages/Usuarios/Usuarios';
 import { Dispositivos } from './pages/Dispositivos/Dispositivos';
@@ -29,7 +28,7 @@ function App() {
         <Route path="/administradores" element={<Administradores />} />
         <Route path="/dispositivos" element={<Dispositivos />} />
         <Route path="/feriados" element={<Feriados />} />
-        
+        <Route path="/aprovacoes" element={<Aprovacoes />} />
         <Route path="/relatorios" element={<Relatorios />} />
         <Route path="/logs" element={<Logs />} />
 

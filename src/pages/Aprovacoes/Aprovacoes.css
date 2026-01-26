@@ -1,0 +1,44 @@
+.page-aprovacoes {
+  /* O padding já vem do seu .main-content no index.css, então não precisa por aqui */
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.breadcrumbs { color: var(--text-gray); font-size: 13px; margin-bottom: 8px; }
+.breadcrumbs .active { color: var(--senai-blue); font-weight: 600; }
+
+.title-area { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.title-area h1 { font-size: 24px; color: var(--text-dark); font-weight: 700; margin: 0; }
+.count-badge {
+  background-color: var(--senai-blue);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.subtitle { color: var(--text-gray); font-size: 14px; margin-bottom: 24px; }
+
+/* Barra de Filtros */
+.filters-bar {
+  background: var(--white);
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--input-border);
+  margin-bottom: 24px;
+}
+
+.filter-input {
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  color: var(--text-dark);
+  outline: none;
+}
+
+.filter-input:focus { border-color: var(--senai-blue); }
+.filter-input.search { flex-grow: 1; min-width: 200px; }
