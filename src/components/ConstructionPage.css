@@ -1,0 +1,63 @@
+/* REGRA MATADORA:
+   Quando um elemento tem a classe .content-area E TAMBÉM .centered-layout,
+   ele muda seu comportamento padrão para centralizar o conteúdo.
+*/
+.content-area.centered-layout {
+    display: flex;
+    align-items: center; /* Centraliza Verticalmente */
+    justify-content: center; /* Centraliza Horizontalmente */
+    
+    /* Força a altura ser 100% da tela para o alinhamento vertical funcionar */
+    height: 100vh; 
+    
+    /* Garante que o padding (que vem da classe content-area original) 
+       não aumente a altura total além de 100vh */
+    box-sizing: border-box; 
+}
+
+/* Card Branco */
+.construction-card {
+    background: white;
+    width: 100%;
+    max-width: 600px;
+    padding: 50px 30px;
+    border-radius: 16px;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    
+    /* Margem automática ajuda a garantir a centralização em alguns navegadores */
+    margin: auto; 
+}
+
+/* Ícone com Azul Oficial */
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    background-color: #E5F0FA; /* Fundo Azul Claro */
+    color: #00458E;            /* Azul SENAI */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+
+.construction-card h2 {
+    font-size: 24px;
+    color: #111827;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.construction-card p {
+    color: #6B7280;
+    font-size: 15px;
+    max-width: 450px;
+    line-height: 1.6;
+}

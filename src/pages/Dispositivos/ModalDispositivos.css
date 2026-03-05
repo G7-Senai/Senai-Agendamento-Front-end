@@ -1,0 +1,120 @@
+/* src/pages/Dispositivos/ModalDispositivos.css */
+
+/* --- ESTRUTURA BÁSICA DO MODAL --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(2px);
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Containers (Tamanhos) */
+.modal-container-device-details {
+    background: white; width: 600px; max-width: 95%; border-radius: 12px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    animation: scaleIn 0.2s ease-out;
+}
+.modal-container-device-edit {
+    background: white; width: 550px; max-width: 95%; border-radius: 12px;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    animation: scaleIn 0.2s ease-out;
+}
+
+@keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Cabeçalho */
+.modal-header-simple {
+    padding: 20px 24px; border-bottom: 1px solid #E5E7EB;
+    display: flex; justify-content: space-between; align-items: flex-start;
+}
+.modal-header-simple h3 { margin: 0; font-size: 18px; color: #111827; font-weight: 700; }
+.sub-header-text { font-size: 13px; color: #6B7280; margin: 4px 0 0 0; }
+
+.close-btn { background: none; border: none; font-size: 18px; color: #9CA3AF; cursor: pointer; transition: color 0.2s; }
+.close-btn:hover { color: #EF4444; }
+
+/* Corpo e Rodapé */
+.modal-body { padding: 24px; overflow-y: auto; max-height: 70vh; }
+
+.modal-footer-details {
+    padding: 16px 24px; border-top: 1px solid #E5E7EB; background: #F9FAFB;
+    display: flex; justify-content: flex-end; gap: 12px;
+}
+
+/* --- ESTILOS DE DETALHES --- */
+.device-profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
+.device-icon-large {
+    width: 72px; height: 72px; background: #00458E; color: white;
+    border-radius: 16px; font-size: 28px; display: flex; align-items: center; justify-content: center;
+}
+.device-id-title { font-size: 20px; font-weight: 700; margin: 0; color: #111827; }
+.device-model-sub { font-size: 13px; color: #6B7280; display: block; margin: 4px 0 8px 0; }
+
+/* Badges e Status */
+.status-badge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-badge-pill.online { background: #DCFCE7; color: #166534; }
+.status-badge-pill.offline { background: #FEE2E2; color: #991B1B; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.divider { height: 1px; background: #E5E7EB; margin-bottom: 24px; }
+
+/* Grid de Informações */
+.device-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-bottom: 24px; }
+.info-item-row { display: flex; gap: 12px; align-items: flex-start; }
+.info-item-row label { font-size: 11px; color: #6B7280; display: block; margin-bottom: 2px; }
+.info-item-row strong { font-size: 14px; color: #374151; font-weight: 600; }
+
+/* Ícones Coloridos */
+.icon-box-purple { width: 40px; height: 40px; border-radius: 8px; background: #F3E8FF; color: #9333EA; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icon-box-blue { width: 40px; height: 40px; border-radius: 8px; background: #EFF6FF; color: #3B82F6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icon-box-indigo { width: 40px; height: 40px; border-radius: 8px; background: #E0E7FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icon-box-green { width: 40px; height: 40px; border-radius: 8px; background: #ECFDF5; color: #10B981; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Barra de Sinal */
+.signal-badge { background: #FFEDD5; color: #C2410C; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 700; display: inline-block; margin: 4px 0; }
+.signal-bar-bg { width: 100%; height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.signal-bar-fill { height: 100%; border-radius: 3px; }
+
+/* Caixa de Comunicação */
+.last-comm-box {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
+    padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+}
+.comm-item { display: flex; flex-direction: column; gap: 4px; }
+.comm-item label { font-size: 11px; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.comm-item strong { font-size: 14px; color: #1E293B; font-weight: 600; }
+.comm-item span { font-size: 14px; color: #334155; font-family: monospace; }
+
+/* --- ESTILOS DE FORMULÁRIO (CADASTRO) --- */
+.form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #374151; }
+.form-group input, .form-group select {
+    padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 6px;
+    font-size: 14px; outline: none; background: white; width: 100%; box-sizing: border-box; color: #111827;
+}
+.form-group input:focus, .form-group select:focus { border-color: #00458E; box-shadow: 0 0 0 2px rgba(0,69,142,0.1); }
+.form-row { display: flex; gap: 16px; }
+.form-row > div { flex: 1; }
+.full { width: 100%; }
+.help-text { font-size: 11px; color: #6B7280; margin-top: 2px; }
+
+/* Aviso Azul */
+.info-box-blue {
+    background: #EFF6FF; border: 1px solid #BFDBFE;
+    padding: 12px; border-radius: 6px; display: flex; gap: 12px; align-items: flex-start; margin-top: 10px;
+}
+.info-box-blue i { color: #2563EB; margin-top: 3px; font-size: 14px; }
+.info-box-blue strong { font-size: 12px; color: #1E40AF; display: block; margin-bottom: 2px; }
+.info-box-blue p { font-size: 11px; color: #1E3A8A; margin: 0; line-height: 1.4; }
+
+/* Botões */
+.btn-text { background: white; border: 1px solid #D1D5DB; color: #374151; padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-text:hover { background: #F3F4F6; }
+
+.btn-primary-dark { background: #003366; color: white; border: none; padding: 9px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.btn-primary-dark:hover { background: #002244; }
