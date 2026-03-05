@@ -43,6 +43,7 @@ export function Unidades() {
       }
 
       const response = await fetch(`/api/unidades?${params.toString()}`, {
+        cache: 'no-store',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
@@ -109,13 +110,12 @@ export function Unidades() {
     }
   };
 
-  const handleDeactivateUnit = async (unit) => {
-    if (unit.status === 'INATIVO') {
-      return;
-    }
+  const handleToggleUnitStatus = async (unit) => {
+    const nextStatus = unit.status === 'INATIVO' ? 'ATIVO' : 'INATIVO';
+    const actionLabel = nextStatus === 'ATIVO' ? 'ativar' : 'desativar';
 
     const confirmacao = window.confirm(
-      `Tem certeza que deseja desativar a unidade "${unit.nome}"?`
+      `Tem certeza que deseja ${actionLabel} a unidade "${unit.nome}"?`
     );
 
     if (!confirmacao) {
@@ -129,16 +129,16 @@ export function Unidades() {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ status: 'INATIVO' }),
+        body: JSON.stringify({ status: nextStatus }),
       });
 
       if (!response.ok) {
-        throw new Error('Não foi possível desativar a unidade.');
+        throw new Error('Não foi possível atualizar o status da unidade.');
       }
 
       fetchUnits();
     } catch (error) {
-      alert(error.message || 'Erro inesperado ao desativar unidade.');
+      alert(error.message || 'Erro inesperado ao atualizar status da unidade.');
     }
   };
 
@@ -259,11 +259,19 @@ export function Unidades() {
                                        title="Editar"
                                        onClick={() => handleEditUnit(unit)}></i>
 
-                                    <i
-                                      className={`fa-regular fa-ban action-btn delete ${unit.status === 'INATIVO' ? 'disabled' : ''}`}
-                                      title="Desativar"
-                                      onClick={() => handleDeactivateUnit(unit)}
-                                    ></i>
+                                    {unit.status === 'INATIVO' ? (
+                                      <i
+                                        className="fa-regular fa-circle-check action-btn activate"
+                                        title="Ativar"
+                                        onClick={() => handleToggleUnitStatus(unit)}
+                                      ></i>
+                                    ) : (
+                                      <i
+                                        className="fa-regular fa-circle-xmark action-btn delete"
+                                        title="Desativar"
+                                        onClick={() => handleToggleUnitStatus(unit)}
+                                      ></i>
+                                    )}
                                 </td>
                             </tr>
                         ))}

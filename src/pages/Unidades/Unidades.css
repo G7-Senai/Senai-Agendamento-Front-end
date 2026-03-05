@@ -105,6 +105,7 @@
 }
 .action-btn:hover { opacity: 0.7; }
 .action-btn.delete { color: #EF4444; } /* Lixeira vermelha */
+.action-btn.activate { color: #16A34A; } /* Ativar verde */
 .action-btn.disabled {
     opacity: 0.4;
     cursor: not-allowed;
