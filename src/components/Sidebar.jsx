@@ -4,6 +4,16 @@ import './Sidebar.css';
 import logoBranco from '../assets/senai-logo-branco.png';
 
 const MENUS = {
+  superadmin: [
+    { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
+    { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
+    { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
+    { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
+    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
+    { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
+    { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
+    { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+  ],
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
@@ -27,7 +37,7 @@ export function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate(); // Hook para navegação
   
-  const userRole = localStorage.getItem('userRole') || 'admin'; 
+  const userRole = localStorage.getItem('userRole') || 'aluno'; 
   const currentMenu = MENUS[userRole] || MENUS.aluno;
   
   const isActive = (path) => location.pathname === path ? 'nav-item active' : 'nav-item';
@@ -35,6 +45,7 @@ export function Sidebar() {
   // Função de Sair
   const handleLogout = () => {
     localStorage.removeItem('userRole'); // Limpa o login
+    localStorage.removeItem('accessToken');
     navigate('/login'); // Manda para tela de login
   };
 

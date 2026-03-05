@@ -105,6 +105,42 @@
 }
 .action-btn:hover { opacity: 0.7; }
 .action-btn.delete { color: #EF4444; } /* Lixeira vermelha */
+.action-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-row {
+    padding: 12px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #E5E7EB;
+    background: #FFFFFF;
+}
+
+.pagination-row span {
+    font-size: 13px;
+    color: #374151;
+    font-weight: 500;
+}
+
+.btn-page {
+    border: 1px solid #D1D5DB;
+    background: #FFFFFF;
+    color: #374151;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-page:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
 /* --- CARDS DE RESUMO (RODAPÉ) --- */
 .summary-cards-row {

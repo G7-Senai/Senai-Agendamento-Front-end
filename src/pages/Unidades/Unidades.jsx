@@ -1,125 +1,168 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Sidebar } from '../../components/Sidebar';
-import { ModalNovaUnidade } from './ModalNovaUnidade';
-import { ModalDetalhesUnidade } from './ModalDetalhesUnidade';
 import { ModalEditarUnidade } from './ModalEditarUnidade';
 import './Unidades.css';
 
+const PAGE_SIZE = 10;
+
+const STATUS_LABELS = {
+  ATIVO: 'Ativo',
+  INATIVO: 'Inativo',
+};
+
 export function Unidades() {
-  // --- ESTADOS DOS MODAIS ---
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [units, setUnits] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1 });
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState(null);
 
-  // --- DADOS INICIAIS (SIMULANDO O BANCO DE DADOS) ---
-  const initialUnits = [
-    {
-      id: 1,
-      nome: "SENAI Campinas",
-      codigo: "SENAI-CAM-001",
-      status: "Ativa",
-      telefone: "(19) 3707-5000",
-      email: "campinas@sp.senai.br",
-      bairro: "Parque Imperador",
-      rua: "Rua Pastor Cícero Canuto de Lima, 71",
-      cidade: "Campinas",
-      cep: "13040-084",
-      uf: "SP"
-    },
-    {
-      id: 2,
-      nome: "SENAI São Paulo",
-      codigo: "SENAI-SP-001",
-      status: "Ativa",
-      telefone: "(11) 3528-2000",
-      email: "saopaulo@sp.senai.br",
-      bairro: "Bela Vista",
-      rua: "Av. Paulista, 1000",
-      cidade: "São Paulo",
-      cep: "01310-100",
-      uf: "SP"
-    },
-    {
-      id: 3,
-      nome: "SENAI Jundiaí",
-      codigo: "SENAI-JUN-001",
-      status: "Ativa",
-      telefone: "(11) 4586-4800",
-      email: "jundiai@sp.senai.br",
-      bairro: "Centro",
-      rua: "Rua do Rosário, 300",
-      cidade: "Jundiaí",
-      cep: "13201-003",
-      uf: "SP"
-    },
-    {
-      id: 4,
-      nome: "SENAI Sorocaba",
-      codigo: "SENAI-SOR-001",
-      status: "Em Manutenção",
-      telefone: "(15) 3228-3000",
-      email: "sorocaba@sp.senai.br",
-      bairro: "Jardim Vergueiro",
-      rua: "Praça Roberto Mange, 30",
-      cidade: "Sorocaba",
-      cep: "18030-015",
-      uf: "SP"
-    },
-    {
-      id: 5,
-      nome: "SENAI Santos",
-      codigo: "SENAI-SAN-001",
-      status: "Inativa",
-      telefone: "(13) 3202-5800",
-      email: "santos@sp.senai.br",
-      bairro: "Vila Nova",
-      rua: "Av. Senador Feijó, 400",
-      cidade: "Santos",
-      cep: "11015-502",
-      uf: "SP"
+  const token = localStorage.getItem('accessToken');
+
+  const fetchUnits = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage('');
+
+    try {
+      const params = new URLSearchParams({
+        page: String(meta.page),
+        limit: String(PAGE_SIZE),
+      });
+
+      if (search.trim()) {
+        params.set('search', search.trim());
+      }
+
+      if (statusFilter) {
+        params.set('status', statusFilter);
+      }
+
+      const response = await fetch(`/api/unidades?${params.toString()}`, {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          throw new Error('Acesso negado. Faça login com um usuário SUPERADMIN.');
+        }
+
+        throw new Error('Falha ao carregar unidades.');
+      }
+
+      const result = await response.json();
+      setUnits(result.data || []);
+      setMeta((previous) => ({
+        ...previous,
+        total: result.meta?.total ?? 0,
+        totalPages: result.meta?.totalPages || 1,
+      }));
+    } catch (error) {
+      setUnits([]);
+      setErrorMessage(error.message || 'Erro inesperado ao buscar unidades.');
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  }, [meta.page, search, statusFilter, token]);
 
-  // Estado que guarda a lista atual (para podermos excluir itens)
-  const [units, setUnits] = useState(initialUnits);
+  useEffect(() => {
+    fetchUnits();
+  }, [fetchUnits]);
 
-  // --- FUNÇÕES ---
-
-  // 1. Abrir Detalhes
-  const handleViewDetails = (unit) => {
-    setSelectedUnit(unit);
-    setIsDetailsOpen(true);
-    setIsEditOpen(false);
-  };
-
-  // 2. Abrir Edição
   const handleEditUnit = (unit) => {
     setSelectedUnit(unit);
     setIsEditOpen(true);
-    setIsDetailsOpen(false);
   };
 
-  // 3. EXCLUIR UNIDADE (NOVA FUNÇÃO)
-  const handleDeleteUnit = (unit) => {
-    // Exibe o alerta nativo do navegador (igual ao seu print)
-    const confirmacao = window.confirm(
-      `Tem certeza que deseja excluir a unidade "${unit.nome}"?\n\nEsta ação não pode ser desfeita.`
-    );
+  const handleSaveEdit = async (data) => {
+    if (!selectedUnit?.id) return;
 
-    if (confirmacao) {
-      // Filtra a lista removendo o item que tem o ID selecionado
-      const novaLista = units.filter((u) => u.id !== unit.id);
-      setUnits(novaLista); // Atualiza a tela
+    setIsSavingEdit(true);
+
+    try {
+      const response = await fetch(`/api/unidades/${selectedUnit.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('Não foi possível atualizar a unidade.');
+      }
+
+      setIsEditOpen(false);
+      setSelectedUnit(null);
+      fetchUnits();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao editar unidade.');
+    } finally {
+      setIsSavingEdit(false);
     }
   };
 
-  // Helper para cor do status
+  const handleDeactivateUnit = async (unit) => {
+    if (unit.status === 'INATIVO') {
+      return;
+    }
+
+    const confirmacao = window.confirm(
+      `Tem certeza que deseja desativar a unidade "${unit.nome}"?`
+    );
+
+    if (!confirmacao) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/unidades/${unit.id}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ status: 'INATIVO' }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Não foi possível desativar a unidade.');
+      }
+
+      fetchUnits();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao desativar unidade.');
+    }
+  };
+
   const getStatusClass = (status) => {
-    if (status === 'Ativa') return 'active';
-    if (status === 'Em Manutenção') return 'warning';
-    if (status === 'Inativa') return 'inactive';
+    if (status === 'ATIVO') return 'active';
+    if (status === 'INATIVO') return 'inactive';
     return '';
+  };
+
+  const handleChangePage = (nextPage) => {
+    setMeta((previous) => ({
+      ...previous,
+      page: nextPage,
+    }));
+  };
+
+  const handleSearchChange = (event) => {
+    setSearch(event.target.value);
+    setMeta((previous) => ({ ...previous, page: 1 }));
+  };
+
+  const handleStatusFilterChange = (event) => {
+    setStatusFilter(event.target.value);
+    setMeta((previous) => ({ ...previous, page: 1 }));
   };
 
   return (
@@ -132,11 +175,8 @@ export function Unidades() {
         <header className="page-header-row">
             <div>
                 <h1>Gestão de Unidades SENAI</h1>
-                <p>{units.length} unidades cadastradas</p>
+            <p>{meta.total} unidades cadastradas</p>
             </div>
-            <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
-                <i className="fa-solid fa-plus"></i> Nova Unidade
-            </button>
         </header>
 
         {/* Filtros */}
@@ -146,16 +186,20 @@ export function Unidades() {
                     <label>Buscar por Nome</label>
                     <div className="input-icon-wrapper">
                         <i className="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Digite o nome da unidade..." />
+                <input
+                  type="text"
+                  placeholder="Digite o nome da unidade..."
+                  value={search}
+                  onChange={handleSearchChange}
+                />
                     </div>
                 </div>
                 <div className="filter-group">
                     <label>Filtrar por Status</label>
-                    <select>
-                        <option>Todos os Status</option>
-                        <option>Ativa</option>
-                        <option>Em Manutenção</option>
-                        <option>Inativa</option>
+              <select value={statusFilter} onChange={handleStatusFilterChange}>
+                      <option value="">Todos os Status</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="INATIVO">Inativo</option>
                     </select>
                 </div>
             </div>
@@ -167,17 +211,31 @@ export function Unidades() {
                 <table className="blue-header-table">
                     <thead>
                         <tr>
-                            <th style={{ width: '25%' }}>NOME DA UNIDADE</th>
-                            <th>FONE</th>
-                            <th>E-MAIL</th>
-                            <th>BAIRRO</th>
+                            <th style={{ width: '35%' }}>NOME DA UNIDADE</th>
+                            <th>ENDEREÇO</th>
+                            <th>CNPJ</th>
                             <th>STATUS</th>
                             <th style={{ textAlign: 'right' }}>AÇÕES</th>
                         </tr>
                     </thead>
                     <tbody>
-                        
-                        {/* AQUI A MÁGICA ACONTECE: Geramos as linhas baseadas na lista 'units' */}
+
+                        {isLoading && (
+                          <tr>
+                            <td colSpan="5" style={{ textAlign: 'center', padding: '30px' }}>
+                              Carregando unidades...
+                            </td>
+                          </tr>
+                        )}
+
+                        {!isLoading && errorMessage && (
+                          <tr>
+                            <td colSpan="5" style={{ textAlign: 'center', padding: '30px', color: '#B91C1C' }}>
+                              {errorMessage}
+                            </td>
+                          </tr>
+                        )}
+
                         {units.map((unit) => (
                             <tr key={unit.id}>
                                 <td>
@@ -185,39 +243,34 @@ export function Unidades() {
                                         <div className="unit-icon"><i className="fa-regular fa-building"></i></div>
                                         <div className="unit-text">
                                             <strong>{unit.nome}</strong>
-                                            <span>{unit.codigo}</span>
+                                            <span>{unit.id.slice(0, 8).toUpperCase()}</span>
                                         </div>
                                     </div>
                                 </td>
-                                <td>{unit.telefone}</td>
-                                <td>{unit.email}</td>
-                                <td><i className="fa-solid fa-location-dot map-icon"></i> {unit.bairro}</td>
+                                <td><i className="fa-solid fa-location-dot map-icon"></i> {unit.endereco}</td>
+                                <td>{unit.cnpj}</td>
                                 <td>
                                     <span className={`status-pill ${getStatusClass(unit.status)}`}>
-                                        {unit.status}
+                                        {STATUS_LABELS[unit.status] || unit.status}
                                     </span>
                                 </td>
                                 <td className="actions-cell">
-                                    <i className="fa-regular fa-eye action-btn" 
-                                       title="Ver Detalhes"
-                                       onClick={() => handleViewDetails(unit)}></i>
-                                    
                                     <i className="fa-regular fa-pen-to-square action-btn"
                                        title="Editar"
                                        onClick={() => handleEditUnit(unit)}></i>
-                                    
-                                    {/* Botão de Excluir Conectado */}
-                                    <i className="fa-regular fa-trash-can action-btn delete"
-                                       title="Excluir"
-                                       onClick={() => handleDeleteUnit(unit)}></i>
+
+                                    <i
+                                      className={`fa-regular fa-ban action-btn delete ${unit.status === 'INATIVO' ? 'disabled' : ''}`}
+                                      title="Desativar"
+                                      onClick={() => handleDeactivateUnit(unit)}
+                                    ></i>
                                 </td>
                             </tr>
                         ))}
 
-                        {/* Mensagem caso não tenha unidades */}
-                        {units.length === 0 && (
+                        {!isLoading && !errorMessage && units.length === 0 && (
                             <tr>
-                                <td colSpan="6" style={{ textAlign: 'center', padding: '30px' }}>
+                                <td colSpan="5" style={{ textAlign: 'center', padding: '30px' }}>
                                     Nenhuma unidade encontrada.
                                 </td>
                             </tr>
@@ -226,49 +279,40 @@ export function Unidades() {
                     </tbody>
                 </table>
             </div>
-        </section>
 
-        {/* Cards de Resumo */}
-        <section className="summary-cards-row">
-            <div className="summary-card">
-                <span>Unidades Ativas</span>
-                <h3 className="text-green">
-                    {units.filter(u => u.status === 'Ativa').length}
-                </h3>
-            </div>
-            <div className="summary-card">
-                <span>Em Manutenção</span>
-                <h3 className="text-orange">
-                    {units.filter(u => u.status === 'Em Manutenção').length}
-                </h3>
-            </div>
-            <div className="summary-card">
-                <span>Inativas</span>
-                <h3 className="text-red">
-                    {units.filter(u => u.status === 'Inativa').length}
-                </h3>
+            <div className="pagination-row">
+              <button
+                className="btn-page"
+                onClick={() => handleChangePage(meta.page - 1)}
+                disabled={meta.page <= 1 || isLoading}
+              >
+                Anterior
+              </button>
+
+              <span>Página {meta.page} de {meta.totalPages || 1}</span>
+
+              <button
+                className="btn-page"
+                onClick={() => handleChangePage(meta.page + 1)}
+                disabled={meta.page >= (meta.totalPages || 1) || isLoading}
+              >
+                Próxima
+              </button>
             </div>
         </section>
 
       </main>
 
-      {/* Modais */}
-      <ModalNovaUnidade 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-      />
-
-      <ModalDetalhesUnidade
-        isOpen={isDetailsOpen}
-        onClose={() => setIsDetailsOpen(false)}
-        unidade={selectedUnit}
-        onEdit={handleEditUnit} 
-      />
-
       <ModalEditarUnidade
+        key={selectedUnit?.id || 'new'}
         isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
+        onClose={() => {
+          setIsEditOpen(false);
+          setSelectedUnit(null);
+        }}
         unidade={selectedUnit}
+        onSave={handleSaveEdit}
+        isSaving={isSavingEdit}
       />
 
     </div>
