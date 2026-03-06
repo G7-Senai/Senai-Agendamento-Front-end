@@ -1,12 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './Salas.css';
 
 export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
-  if (!isOpen) return null;
-
   // Estados locais para controlar a UI complexa
   const [deviceMode, setDeviceMode] = useState('existente'); // 'existente' ou 'gerar'
-  const [requerAprovacao, setRequerAprovacao] = useState(false);
 
   // Se for edição, usa os dados da sala. Se for nova, dados vazios.
   const dados = sala || {
@@ -19,10 +16,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
     horarioFim: "18:00"
   };
 
-  useEffect(() => {
-    // Atualiza o toggle se estiver editando
-    if (sala && sala.requerAprovacao) setRequerAprovacao(true);
-  }, [sala]);
+    if (!isOpen) return null;
 
   return (
     <div className="modal-overlay">
@@ -137,11 +131,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
                         <p>Quando ativado, todas as reservas precisarão de aprovação antes da confirmação</p>
                     </div>
                     <label className="switch">
-                        <input 
-                            type="checkbox" 
-                            checked={requerAprovacao} 
-                            onChange={(e) => setRequerAprovacao(e.target.checked)} 
-                        />
+                        <input type="checkbox" defaultChecked={Boolean(sala?.requerAprovacao)} />
                         <span className="slider round"></span>
                     </label>
                 </div>
@@ -152,7 +142,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
         {/* Rodapé */}
         <div className="modal-footer-details">
             <button className="btn-text" onClick={onClose}>Cancelar</button>
-            <button className="btn-primary-dark">
+            <button className="btn-primary-dark" onClick={() => onSave?.()}>
                 {sala ? 'Salvar Alterações' : 'Cadastrar Sala'}
             </button>
         </div>

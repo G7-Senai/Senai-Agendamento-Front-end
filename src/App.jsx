@@ -16,6 +16,20 @@ import { Logs } from './pages/Auditoria/Auditoria';
 // Mantendo a página de Aprovações que estava chegando no conflito
 import Aprovacoes from './pages/Aprovacoes/Aprovacoes';
 
+function SuperadminOnly({ children }) {
+  const userRole = (localStorage.getItem('userRole') || '').toLowerCase();
+
+  if (!userRole) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (userRole !== 'superadmin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -26,7 +40,14 @@ function App() {
 
         {/* Rotas do Sistema */}
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/unidades" element={<Unidades />} />
+        <Route
+          path="/unidades"
+          element={
+            <SuperadminOnly>
+              <Unidades />
+            </SuperadminOnly>
+          }
+        />
         <Route path="/salas" element={<Salas />} />
         <Route path="/usuarios" element={<Usuarios />} />
         <Route path="/administradores" element={<Administradores />} />

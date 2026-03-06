@@ -12,15 +12,44 @@ export function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (email && senha) {
-      const role = email.includes('admin') ? 'admin' : 'aluno';
+
+    if (!email || !senha) {
+      alert("Preencha os campos para entrar");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: senha }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Credenciais inválidas');
+      }
+
+      const data = await response.json();
+      const normalizedEmail = email.toLowerCase();
+      const role = normalizedEmail.includes('superadmin')
+        ? 'superadmin'
+        : normalizedEmail.includes('admin')
+          ? 'admin'
+          : 'aluno';
+
+      localStorage.setItem('accessToken', data.accessToken);
       localStorage.setItem('userRole', role);
       navigate('/dashboard');
-    } else {
-      alert("Preencha os campos para entrar");
+    } catch {
+      alert('Não foi possível autenticar. Verifique suas credenciais e se a API está ativa.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -75,7 +104,7 @@ export function Login() {
             </div>
 
             <button type="submit" className="btn-login">
-              Entrar <i className="fa-solid fa-arrow-right"></i>
+              {isLoading ? 'Entrando...' : <>Entrar <i className="fa-solid fa-arrow-right"></i></>}
             </button>
 
           </form>
@@ -83,7 +112,7 @@ export function Login() {
           <div className="tip-box">
             <i className="fa-solid fa-lightbulb" style={{ marginRight: 5 }}></i>
             <strong>Dica para teste:</strong>
-            Use <span className="tip-email" onClick={() => setEmail('admin@senai.br')}>admin@senai.br</span> para acesso ADMIN
+            Use <span className="tip-email" onClick={() => setEmail('superadmin@senai.br')}>superadmin@senai.br</span> para acesso SUPERADMIN
           </div>
 
           <div className="login-footer">

@@ -4,7 +4,7 @@ import './Aprovacoes.css'; // CSS da página
 
 const Aprovacoes = () => {
   // Mock de dados
-  const [reservas, setReservas] = useState([
+  const [reservas] = useState([
     {
       id: 1,
       nomeUsuario: 'Carlos Silva Santos',
