@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../../services/authService';
+import { useAuth } from '../../contexts/AuthContext'; // 1. Importação do Contexto
 import './Login.css';
 
 import logoAzul from '../../assets/senai-logo-azul.png';
@@ -8,6 +9,8 @@ import logoBranco from '../../assets/senai-logo-branco.png';
 
 export function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth(); // 2. Pegando a função de login global
+  
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +27,6 @@ export function Login() {
       return;
     }
 
-    // Validação antecipada do formato de e-mail usando Regex
     const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!regexEmail.test(email)) {
       setErrorMsg("Por favor, insira um e-mail válido (ex: email@senai.br).");
@@ -33,7 +35,15 @@ export function Login() {
 
     try {
       setIsLoading(true);
-      await authService.login(email, senha);
+      
+      // 3. Obtendo os dados do usuário (com a role) do serviço
+      const userData = await authService.login(email, senha);
+      
+      // 4. ATUALIZANDO O CONTEXTO GLOBAL
+      // Isso faz o App.jsx e a Sidebar perceberem a mudança de role na hora
+      login(userData); 
+      
+      // 5. Agora o redirecionamento funcionará porque o AuthContext já tem o usuário
       navigate('/dashboard');
       
     } catch (err) {
@@ -56,7 +66,6 @@ export function Login() {
 
           <form onSubmit={handleLogin} noValidate>
             
-            {/* aria-live e role alert para leitores de tela avisarem o erro */}
             {errorMsg && (
               <div className="error-box" role="alert" aria-live="assertive">
                 <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {errorMsg}
@@ -96,7 +105,6 @@ export function Login() {
                   disabled={isLoading}
                 />
                 
-                {/* role button, tabindex e eventos de teclado para navegação sem mouse */}
                 <i 
                   className={`fa-regular ${showPassword ? 'fa-eye-slash' : 'fa-eye'} toggle-password`}
                   role="button"
@@ -120,7 +128,6 @@ export function Login() {
             </button>
           </form>
 
-          {/* Biometria */}
           <div className="login-divider">
             <span className="divider-line"></span>
             <span className="divider-text">ou</span>
@@ -132,9 +139,8 @@ export function Login() {
             className="btn-biometric"
             onClick={() => alert('Função de biometria em desenvolvimento')}
           >
-            <i className="fa-solid fa-fingerprint" aria-hidden="true"></i> Acessar com TouchID / FaceID
+            <i className="fa-solid fa-fingerprint" aria-hidden="true"></i> Acessar com IDigital
           </button>
-          <p className="biometric-hint">Use a biometria do seu celular para acesso rápido</p>
 
           <div className="login-footer">
             Precisa de ajuda? <a href="#" className="support-link">Fale com o suporte</a>

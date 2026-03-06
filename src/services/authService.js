@@ -2,51 +2,46 @@ import { api } from './api';
 
 export const authService = {
   login: async (email, senha) => {
-    // ==========================================
-    // MOCK TEMPORÁRIO PARA DESENVOLVIMENTO
-    // ==========================================
-    
-    // Simula um tempo de carregamento de 1 segundo para vermos o botão "Entrando..."
+    // Simula carregamento
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Se o email for o de teste, liberamos o acesso como ADMIN
-    if (email === 'admin@senai.br') {
+    // Lógica de Mock para diferentes Roles
+    let role = '';
+    let nome = '';
+
+    if (email === 'super@senai.br') {
+      role = 'SUPERADMIN';
+      nome = 'Super Visor';
+    } else if (email === 'admin@senai.br') {
+      role = 'ADMIN';
+      nome = 'Admin Local';
+    } else if (email === 'aluno@senai.br') {
+      role = 'USER';
+      nome = 'Matheus Aluno';
+    }
+
+    if (role) {
       const mockUser = {
-        token: 'token-falso-temporario-123456789',
-        role: 'admin',
-        nome: 'Administrador SENAI'
+        token: 'token-falso-123',
+        role: role,
+        nome: nome
       };
 
-      // Salva os dados no localStorage igual a API real faria
+      // Salva no localStorage para persistência do Contexto
       localStorage.setItem('token', mockUser.token);
       localStorage.setItem('userRole', mockUser.role);
       
       return mockUser;
     }
 
-    // Se digitar qualquer outra coisa, simula o erro da API
+    // Erro para qualquer outro e-mail
     throw { 
       response: { 
         data: { 
-          message: 'E-mail não autorizado. Use admin@senai.br para testar.' 
+          message: 'E-mail não autorizado. Use admin@, super@ ou aluno@senai.br' 
         } 
       } 
     };
-
-    // ==========================================
-    // CÓDIGO REAL DA API (Deixado comentado para o futuro)
-    // ==========================================
-    /*
-    const response = await api.post('/login', { email, senha });
-    
-    if (response.data && response.data.token) {
-      localStorage.setItem('token', response.data.token);
-      if (response.data.role) {
-         localStorage.setItem('userRole', response.data.role);
-      }
-    }
-    return response.data;
-    */
   },
   
   logout: () => {

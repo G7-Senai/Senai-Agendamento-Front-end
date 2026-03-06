@@ -1,15 +1,20 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
-export function ProtectedRoute() {
-  // Verifica se existe um token salvo no localStorage (sinal de que o usuário logou)
-  const isAuthenticated = !!localStorage.getItem('token');
+export function ProtectedRoute({ allowedRoles }) {
+  const { user, loading, isAuthenticated } = useAuth();
 
-  // Se não estiver autenticado, redireciona para a tela de login ("/")
+  if (loading) return <div>Carregando...</div>;
+
   if (!isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
-  // Se estiver autenticado, renderiza a rota filha normalmente (o Dashboard, por exemplo)
+  // Se a rota exige roles específicas e o usuário não as tem
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
   return <Outlet />;
 }

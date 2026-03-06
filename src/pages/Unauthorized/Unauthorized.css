@@ -1,0 +1,66 @@
+.unauthorized-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  background-color: #f9fafb; /* Cinza bem claro para contraste */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Ícone de Alerta */
+.icon-403 {
+  font-size: 80px;
+  color: #ef4444; /* Vermelho para indicar erro/bloqueio */
+  margin-bottom: 24px;
+  filter: drop-shadow(0 4px 6px rgba(239, 68, 68, 0.2));
+}
+
+.unauthorized-container h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+.unauthorized-container p {
+  font-size: 16px;
+  color: #6b7280;
+  max-width: 450px;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+/* Botão de Voltar (Padrão SENAI) */
+.btn-back {
+  padding: 12px 32px;
+  background-color: #00458e; /* Azul SENAI */
+  color: white;
+  border: none;
+  border-radius: 25px; /* Mantendo o padrão arredondado do login */
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-back:hover {
+  background-color: #003366;
+  transform: translateY(-1px);
+}
+
+.btn-back:active {
+  transform: translateY(0);
+}
+
+/* Responsividade simples */
+@media (max-width: 480px) {
+  .unauthorized-container h1 { font-size: 26px; }
+  .icon-403 { font-size: 60px; }
+}

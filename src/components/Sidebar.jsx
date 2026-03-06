@@ -1,41 +1,49 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom'; // Adicionei useNavigate
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext'; // Importando o contexto
 import './Sidebar.css';
 import logoBranco from '../assets/senai-logo-branco.png';
 
+// Ajustando as chaves para baterem com as roles da User Story: SUPERADMIN, ADMIN, USER
 const MENUS = {
-  admin: [
+  SUPERADMIN: [
+    { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
+    { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
+    { label: 'Administradores', path: '/administradores', icon: 'fa-user-shield' },
+    { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
+    { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
+    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
+    { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
+    { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+    { label: 'Logs do Sistema', path: '/logs', icon: 'fa-terminal' },
+  ],
+  ADMIN: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
     { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
-    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' }, // Ajustei icone
+    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
     { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
-    { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
   ],
-  diretor: [
-    { label: 'Visão Geral', path: '/dashboard', icon: 'fa-chart-pie' },
-    { label: 'Minhas Salas', path: '/salas', icon: 'fa-door-open' },
-  ],
-  aluno: [
-    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
+  USER: [
     { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
   ]
 };
 
 export function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate(); // Hook para navegação
-  
-  const userRole = localStorage.getItem('userRole') || 'admin'; 
-  const currentMenu = MENUS[userRole] || MENUS.aluno;
+  const navigate = useNavigate();
+  const { user, logout } = useAuth(); // Usando os dados do contexto global
+
+  // Pega a role do usuário logado ou assume USER por segurança
+  const userRole = user?.role || 'USER'; 
+  const currentMenu = MENUS[userRole] || MENUS.USER;
   
   const isActive = (path) => location.pathname === path ? 'nav-item active' : 'nav-item';
 
-  // Função de Sair
   const handleLogout = () => {
-    localStorage.removeItem('userRole'); // Limpa o login
-    navigate('/login'); // Manda para tela de login
+    logout(); // Usa a função de sair do contexto (limpa localStorage e estado)
+    navigate('/login');
   };
 
   return (
@@ -51,7 +59,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* MENU PRINCIPAL (Rola se tiver muitos itens) */}
+      {/* MENU PRINCIPAL DINÂMICO */}
       <nav className="sidebar-nav">
         {currentMenu.map((item, index) => (
           <Link to={item.path} className={isActive(item.path)} key={index}>
@@ -68,8 +76,6 @@ export function Sidebar() {
       
       {/* SEÇÃO INFERIOR FIXA */}
       <div className="sidebar-bottom-section">
-          
-          {/* Link Separado: Minhas Reservas */}
           <div className="separator-line"></div>
           
           <Link to="/minhas-reservas" className={isActive('/minhas-reservas')}>
@@ -80,27 +86,24 @@ export function Sidebar() {
             <span className="menu-badge" style={{backgroundColor: '#EF4910'}}>2</span>
           </Link>
 
-          {/* Rodapé do Usuário + Botão Sair */}
+          {/* Rodapé Dinâmico */}
           <div className="sidebar-footer">
-              
               <div className="user-info-row">
                 <div className="avatar-circle">
-                    {userRole.substring(0, 2).toUpperCase()}
+                    {user?.nome ? user.nome.substring(0, 2).toUpperCase() : 'US'}
                 </div>
                 <div className="user-details">
-                    <strong className="user-name">Carlos Silva</strong>
-                    <span className="user-email">{userRole}@senai.br</span>
-                    <span className="user-unit">SENAI Campinas</span>
+                    <strong className="user-name">{user?.nome || 'Usuário'}</strong>
+                    <span className="user-email">{userRole.toLowerCase()}@senai.br</span>
+                    <span className="user-unit">SENAI Maceió</span>
                 </div>
               </div>
 
-              {/* Botão SAIR */}
               <button onClick={handleLogout} className="logout-btn">
                   <i className="fa-solid fa-arrow-right-from-bracket"></i>
                   Sair
               </button>
           </div>
-
       </div>
     </aside>
   );
