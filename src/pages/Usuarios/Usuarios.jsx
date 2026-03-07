@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Sidebar } from '../../components/Sidebar';
 import { ModalDetalhesUsuarios } from './ModalDetalhesUsuarios';
 import { ModalEditarUsuarios } from './ModalEditarUsuarios';
@@ -9,26 +9,29 @@ export function Usuarios() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterUnit, setFilterUnit] = useState("Todas as Unidades");
   const [filterStatus, setFilterStatus] = useState("Todos os Status");
-
-  // Estados dos Modals
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-  // Modal Novo Usuario (usa o mesmo de Editar)
   const [isNewUserOpen, setIsNewUserOpen] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Dados Mockados (Baseado na sua imagem)
-  const initialUsers = [
-    { id: 1, nome: "Carlos Silva", cpf: "123.456.789-00", email: "carlos.silva@senai.br", cargo: "Administrador", unidade: "SENAI Campinas", departamento: "TI", statusBiometria: "Cadastrada", telefone: "(19) 98765-4321", dataCadastro: "14/01/2022" },
-    { id: 2, nome: "Ana Paula Santos", cpf: "987.654.321-00", email: "ana.santos@senai.br", cargo: "Funcionário", unidade: "SENAI Campinas", departamento: "RH", statusBiometria: "Cadastrada", telefone: "(19) 91234-5678", dataCadastro: "20/03/2023" },
-    { id: 3, nome: "Pedro Oliveira", cpf: "456.789.123-00", email: "pedro.oliveira@aluno.senai.br", cargo: "Aluno", unidade: "SENAI São Paulo", departamento: "Mecatrônica", statusBiometria: "Pendente", telefone: "(11) 99888-7777", dataCadastro: "10/02/2024" },
-    { id: 4, nome: "Maria Fernandes", cpf: "321.654.987-00", email: "maria.fernandes@aluno.senai.br", cargo: "Aluno", unidade: "SENAI Campinas", departamento: "Logística", statusBiometria: "Não Cadastrada", telefone: "(19) 95555-4444", dataCadastro: "05/05/2024" },
-    { id: 5, nome: "João Costa", cpf: "654.321.987-00", email: "joao.costa@senai.br", cargo: "Funcionário", unidade: "SENAI Jundiaí", departamento: "Manutenção", statusBiometria: "Cadastrada", telefone: "(11) 94444-3333", dataCadastro: "15/08/2023" },
-    { id: 6, nome: "Empresa Tech Solutions", cpf: "12.345.678/0001-90", email: "contato@techsolutions.com.br", cargo: "Funcionário", unidade: "SENAI São Paulo", departamento: "Terceirizado", statusBiometria: "Não Cadastrada", telefone: "(11) 3333-2222", dataCadastro: "01/01/2024" },
-    { id: 7, nome: "Visitante Externo", cpf: "987.654.321-00", email: "visitante.externo@senai.br", cargo: "Convidado", unidade: "SENAI Campinas", departamento: "Visita", statusBiometria: "Cadastrada", telefone: "(19) 91111-2222", dataCadastro: "Hoje" },
-  ];
+  // Buscar usuários do banco
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await fetch('/api/usuarios'); // Ajuste a URL conforme sua API
+        const data = await response.json();
+        setUsers(data);
+      } catch (error) {
+        console.error('Erro ao buscar usuários:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const [users, setUsers] = useState(initialUsers);
+    fetchUsers();
+  }, []);
 
   // Lógica de Filtro
   const filteredUsers = users.filter(user => {
@@ -78,6 +81,8 @@ export function Usuarios() {
     if (status === 'Pendente') return 'badge-bio pendente';
     return 'badge-bio nao-cadastrada';
   };
+
+  if (loading) return <p>Carregando...</p>;
 
   return (
     <div className="dashboard-layout">
