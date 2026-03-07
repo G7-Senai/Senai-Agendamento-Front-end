@@ -36,12 +36,15 @@ export function Login() {
       }
 
       const data = await response.json();
-      const normalizedEmail = email.toLowerCase();
-      const role = normalizedEmail.includes('superadmin')
-        ? 'superadmin'
-        : normalizedEmail.includes('admin')
-          ? 'admin'
-          : 'aluno';
+      // Mapeia roles do backend para o formato usado no frontend
+      const roleMap = {
+        'SUPERADMIN': 'superadmin',
+        'ADMIN': 'admin',
+        'EMPLOYEE': 'aluno',
+        'STUDENT': 'aluno',
+        'TEMPORARY': 'aluno',
+      };
+      const role = roleMap[data.role] || 'aluno';
 
       localStorage.setItem('accessToken', data.accessToken);
       localStorage.setItem('userRole', role);
