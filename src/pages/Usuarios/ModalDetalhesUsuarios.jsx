@@ -1,27 +1,80 @@
 import './ModalDetalhesUsuarios.css';
 
-export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
-  if (!isOpen) return null;
+const ROLE_LABELS = {
+  SUPERADMIN: 'Super Admin',
+  ADMIN: 'Admin',
+  USER: 'Usuário',
+};
 
-  // Dados de segurança
-  const dados = usuario || {
-    nome: "Carlos Silva",
-    cpf: "123.456.789-00",
-    cargo: "Administrador",
-    email: "carlos.silva@senai.br",
-    telefone: "(19) 98765-4321",
-    unidade: "SENAI Campinas",
-    departamento: "TI",
-    dataCadastro: "14 de janeiro de 2022",
-    statusBiometria: "Cadastrada"
+const STATUS_LABELS = {
+  ATIVO: 'Ativo',
+  INATIVO: 'Inativo',
+};
+
+export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
+  if (!isOpen || !usuario) return null;
+
+  // Helper para cor da função no modal
+  const getRoleBadgeClass = (role) => {
+    if (role === 'SUPERADMIN') return 'badge-role admin';
+    if (role === 'ADMIN') return 'badge-role func';
+    if (role === 'USER') return 'badge-role aluno';
+    return 'badge-role convidado';
   };
 
-  // Helper para cor do cargo no modal
-  const getCargoBadgeClass = (cargo) => {
-    if (cargo === 'Administrador') return 'badge-role admin';
-    if (cargo === 'Funcionário') return 'badge-role func';
-    if (cargo === 'Aluno') return 'badge-role aluno';
-    return 'badge-role convidado';
+  // Helper para cor do status
+  const getStatusBadgeClass = (status) => {
+    if (status === 'ATIVO') return 'status-badge ativo';
+    return 'status-badge inativo';
+  };
+
+    // Formatar data de nascimento (data sem fuso)
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Não informado';
+
+    const datePart = String(dateString).split('T')[0];
+    const match = datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const [, year, month, day] = match;
+      return day + '/' + month + '/' + year;
+    }
+
+    const brMatch = datePart.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (brMatch) {
+      return datePart;
+    }
+
+    try {
+      return new Date(dateString).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+    } catch {
+      return dateString;
+    }
+  };
+
+  // Formatar data de criação
+  const formatCreatedAt = (dateString) => {
+    if (!dateString) return 'Não informado';
+    try {
+      return new Date(dateString).toLocaleDateString('pt-BR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  const getInitials = (name) => {
+    if (!name) return 'US';
+    return name
+      .split(' ')
+      .slice(0, 2)
+      .map(part => part[0])
+      .join('')
+      .toUpperCase();
   };
 
   return (
@@ -42,12 +95,14 @@ export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
           {/* Perfil Topo */}
           <div className="user-profile-header">
             <div className="user-avatar-large">
-                {dados.nome.substring(0,2).toUpperCase()}
+                {getInitials(usuario.name)}
             </div>
             <div>
-                <h2 className="user-name-large">{dados.nome}</h2>
-                <span className="user-cpf-large">{dados.cpf}</span>
-                <span className={getCargoBadgeClass(dados.cargo)}>{dados.cargo}</span>
+                <h2 className="user-name-large">{usuario.name}</h2>
+                <span className="user-cpf-large">{usuario.identifier}</span>
+                <span className={getRoleBadgeClass(usuario.role)}>
+                  {ROLE_LABELS[usuario.role] || usuario.role}
+                </span>
             </div>
           </div>
 
@@ -60,49 +115,49 @@ export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
                 <div className="icon-square blue-bg"><i className="fa-regular fa-envelope"></i></div>
                 <div>
                     <label>E-mail</label>
-                    <strong>{dados.email}</strong>
+                    <strong>{usuario.email}</strong>
                 </div>
              </div>
 
              <div className="info-box">
-                <div className="icon-square green-bg"><i className="fa-solid fa-phone"></i></div>
+                <div className="icon-square green-bg"><i className="fa-solid fa-id-card"></i></div>
                 <div>
-                    <label>Telefone</label>
-                    <strong>{dados.telefone}</strong>
+                    <label>Identificador</label>
+                    <strong style={{fontFamily: 'monospace', fontSize: '14px'}}>{usuario.identifier}</strong>
                 </div>
              </div>
 
              <div className="info-box">
-                <div className="icon-square purple-bg"><i className="fa-regular fa-building"></i></div>
+                <div className="icon-square purple-bg"><i className="fa-solid fa-briefcase"></i></div>
                 <div>
-                    <label>Unidade</label>
-                    <strong>{dados.unidade}</strong>
+                    <label>Função</label>
+                    <strong>{ROLE_LABELS[usuario.role] || usuario.role}</strong>
                 </div>
              </div>
 
              <div className="info-box">
-                <div className="icon-square orange-bg"><i className="fa-solid fa-briefcase"></i></div>
+                <div className="icon-square orange-bg"><i className="fa-solid fa-toggle-on"></i></div>
                 <div>
-                    <label>Departamento / Curso</label>
-                    <strong>{dados.departamento}</strong>
+                    <label>Status</label>
+                    <span className={getStatusBadgeClass(usuario.status)}>
+                        {STATUS_LABELS[usuario.status] || usuario.status}
+                    </span>
                 </div>
              </div>
 
              <div className="info-box">
                 <div className="icon-square cyan-bg"><i className="fa-regular fa-calendar"></i></div>
                 <div>
-                    <label>Data de Cadastro</label>
-                    <strong>{dados.dataCadastro}</strong>
+                    <label>Data de Nascimento</label>
+                    <strong>{formatDate(usuario.birthdate)}</strong>
                 </div>
              </div>
 
              <div className="info-box">
-                <div className="icon-square violet-bg"><i className="fa-solid fa-fingerprint"></i></div>
+                <div className="icon-square violet-bg"><i className="fa-regular fa-calendar-check"></i></div>
                 <div>
-                    <label>Status da Biometria</label>
-                    <span className={`badge-bio ${dados.statusBiometria === 'Cadastrada' ? 'cadastrada' : 'pendente'}`}>
-                        {dados.statusBiometria}
-                    </span>
+                    <label>Data de Cadastro</label>
+                    <strong>{formatCreatedAt(usuario.createdAt)}</strong>
                 </div>
              </div>
 
@@ -113,7 +168,7 @@ export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
         {/* Rodapé */}
         <div className="modal-footer-details">
             <button className="btn-text" onClick={onClose}>Fechar</button>
-            <button className="btn-primary-dark" onClick={() => onEdit(dados)}>
+            <button className="btn-primary-dark" onClick={() => onEdit(usuario)}>
                 <i className="fa-regular fa-pen-to-square"></i> Editar Usuário
             </button>
         </div>
@@ -122,3 +177,4 @@ export function ModalDetalhesUsuarios({ isOpen, onClose, usuario, onEdit }) {
     </div>
   );
 }
+
