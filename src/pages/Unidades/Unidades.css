@@ -18,6 +18,15 @@
 }
 .btn-primary:hover { background: #003366; }
 
+.btn-new-unit {
+    background: #00458E; color: white; border: none;
+    padding: 10px 20px; border-radius: 6px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+}
+.btn-new-unit:hover { background: #003366; }
+
 /* --- FILTROS --- */
 .filter-card {
     background: white;

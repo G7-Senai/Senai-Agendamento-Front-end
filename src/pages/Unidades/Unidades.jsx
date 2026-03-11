@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Sidebar } from '../../components/Sidebar';
 import { ModalEditarUnidade } from './ModalEditarUnidade';
+import { ModalNovaUnidade } from './ModalNovaUnidade';
 import './Unidades.css';
 
 const PAGE_SIZE = 10;
@@ -21,6 +22,8 @@ export function Unidades() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState(null);
+
+  const [isModalNewOpen, setIsModalNewOpen] = useState(false);
 
   const token = localStorage.getItem('accessToken');
 
@@ -174,9 +177,12 @@ export function Unidades() {
         {/* Cabeçalho */}
         <header className="page-header-row">
             <div>
-                <h1>Gestão de Unidades SENAI</h1>
-            <p>{meta.total} unidades cadastradas</p>
+                <h1>Gestão de Unidades</h1>
+            <p>Gerencie todas as unidades SENAI e SESI</p>
             </div>
+            <button className="btn-new-unit" onClick={() => setIsModalNewOpen(true)}>
+                <i className="fa-solid fa-plus"></i> Nova Unidade
+            </button>
         </header>
 
         {/* Filtros */}
@@ -321,6 +327,15 @@ export function Unidades() {
         unidade={selectedUnit}
         onSave={handleSaveEdit}
         isSaving={isSavingEdit}
+      />
+
+      <ModalNovaUnidade
+        isOpen={isModalNewOpen}
+        onClose={() => setIsModalNewOpen(false)}
+        onSuccess={() => {
+          setMeta((previous) => ({ ...previous, page: 1 }));
+          fetchUnits();
+        }}
       />
 
     </div>
