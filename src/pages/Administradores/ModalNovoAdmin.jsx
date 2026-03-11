@@ -43,7 +43,7 @@ export function ModalNovoAdmin({ isOpen, onClose, onSuccess }) {
   const fetchUnits = async () => {
     setLoadingUnits(true);
     try {
-      const response = await fetch('/api/unidades?limit=100', {
+      const response = await fetch('/api/units?limit=100', {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },

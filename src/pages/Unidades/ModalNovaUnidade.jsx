@@ -186,7 +186,7 @@ export function ModalNovaUnidade({ isOpen, onClose, onSuccess }) {
         cnpj: cnpjLimpo,
       };
 
-      const response = await fetch('/api/unidades', {
+      const response = await fetch('/api/units', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
