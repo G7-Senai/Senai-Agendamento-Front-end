@@ -36,7 +36,7 @@ export function Login() {
       }
 
       const data = await response.json();
-      // Mapeia roles do backend para o formato usado no frontend
+      const payload = JSON.parse(atob(data.accessToken.split('.')[1]));
       const roleMap = {
         'SUPERADMIN': 'superadmin',
         'ADMIN': 'admin',
@@ -44,7 +44,7 @@ export function Login() {
         'STUDENT': 'aluno',
         'TEMPORARY': 'aluno',
       };
-      const role = roleMap[data.role] || 'aluno';
+      const role = roleMap[payload.role] || 'aluno';
 
       localStorage.setItem('accessToken', data.accessToken);
       localStorage.setItem('userRole', role);
