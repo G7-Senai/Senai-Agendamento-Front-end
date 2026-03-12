@@ -327,23 +327,21 @@ export function Administradores() {
                                 </td>
                                 <td className="actions-cell">
                                     <i 
-                                      className="fa-solid fa-pencil" 
+                                      className="fa-regular fa-pen-to-square action-btn"
                                       title="Editar"
                                       onClick={() => handleEditAdmin(admin)}
                                     ></i>
-                                    {admin.status === 'ATIVO' ? (
-                                      <i 
-                                        className="fa-regular fa-circle-xmark" 
-                                        title="Desativar"
-                                        onClick={() => handleDeactivate(admin)}
-                                        style={{ color: '#EF4444' }}
-                                      ></i>
-                                    ) : (
-                                      <i 
-                                        className="fa-regular fa-circle-check" 
+                                    {admin.status === 'INATIVO' ? (
+                                      <i
+                                        className="fa-regular fa-circle-check action-btn activate"
                                         title="Reativar"
                                         onClick={() => handleActivate(admin)}
-                                        style={{ color: '#22C55E' }}
+                                      ></i>
+                                    ) : (
+                                      <i
+                                        className="fa-regular fa-circle-xmark action-btn delete"
+                                        title="Desativar"
+                                        onClick={() => handleDeactivate(admin)}
                                       ></i>
                                     )}
                                 </td>
