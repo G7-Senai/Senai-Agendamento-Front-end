@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { Sidebar } from '../../components/Sidebar';
+import React, { useState, useEffect } from 'react';
+import { Sidebar } from '../../components/Sidebar'; // Mantenha se o App.jsx NÃO tiver a Sidebar global
 import { ModalDetalhesUsuarios } from './ModalDetalhesUsuarios';
 import { ModalEditarUsuarios } from './ModalEditarUsuarios';
-// Podemos reutilizar o ModalEditar para criar novo (passando usuario=null)
 import './Usuarios.css';
 
 export function Usuarios() {
@@ -10,46 +9,95 @@ export function Usuarios() {
   const [filterUnit, setFilterUnit] = useState("Todas as Unidades");
   const [filterStatus, setFilterStatus] = useState("Todos os Status");
 
+  // Estados da API
+  const [users, setUsers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
+
   // Estados dos Modals
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-  // Modal Novo Usuario (usa o mesmo de Editar)
   const [isNewUserOpen, setIsNewUserOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
-  // Dados Mockados (Baseado na sua imagem)
-  const initialUsers = [
-    { id: 1, nome: "Carlos Silva", cpf: "123.456.789-00", email: "carlos.silva@senai.br", cargo: "Administrador", unidade: "SENAI Campinas", departamento: "TI", statusBiometria: "Cadastrada", telefone: "(19) 98765-4321", dataCadastro: "14/01/2022" },
-    { id: 2, nome: "Ana Paula Santos", cpf: "987.654.321-00", email: "ana.santos@senai.br", cargo: "Funcionário", unidade: "SENAI Campinas", departamento: "RH", statusBiometria: "Cadastrada", telefone: "(19) 91234-5678", dataCadastro: "20/03/2023" },
-    { id: 3, nome: "Pedro Oliveira", cpf: "456.789.123-00", email: "pedro.oliveira@aluno.senai.br", cargo: "Aluno", unidade: "SENAI São Paulo", departamento: "Mecatrônica", statusBiometria: "Pendente", telefone: "(11) 99888-7777", dataCadastro: "10/02/2024" },
-    { id: 4, nome: "Maria Fernandes", cpf: "321.654.987-00", email: "maria.fernandes@aluno.senai.br", cargo: "Aluno", unidade: "SENAI Campinas", departamento: "Logística", statusBiometria: "Não Cadastrada", telefone: "(19) 95555-4444", dataCadastro: "05/05/2024" },
-    { id: 5, nome: "João Costa", cpf: "654.321.987-00", email: "joao.costa@senai.br", cargo: "Funcionário", unidade: "SENAI Jundiaí", departamento: "Manutenção", statusBiometria: "Cadastrada", telefone: "(11) 94444-3333", dataCadastro: "15/08/2023" },
-    { id: 6, nome: "Empresa Tech Solutions", cpf: "12.345.678/0001-90", email: "contato@techsolutions.com.br", cargo: "Funcionário", unidade: "SENAI São Paulo", departamento: "Terceirizado", statusBiometria: "Não Cadastrada", telefone: "(11) 3333-2222", dataCadastro: "01/01/2024" },
-    { id: 7, nome: "Visitante Externo", cpf: "987.654.321-00", email: "visitante.externo@senai.br", cargo: "Convidado", unidade: "SENAI Campinas", departamento: "Visita", statusBiometria: "Cadastrada", telefone: "(19) 91111-2222", dataCadastro: "Hoje" },
-  ];
+  // --- INTEGRAÇÃO COM A API ---
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-  const [users, setUsers] = useState(initialUsers);
+  const fetchUsers = async () => {
+    setIsLoading(true);
+    setErrorMsg("");
+    try {
+      const token = localStorage.getItem('accessToken');
+      
+      // Ajuste a URL para a rota real do seu Back-end que lista os usuários
+      const response = await fetch('http://localhost:8080/api/users', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
-  // Lógica de Filtro
+      if (!response.ok) {
+        throw new Error('Falha ao buscar dados do servidor.');
+      }
+
+      const data = await response.json();
+      setUsers(data);
+    } catch (error) {
+      console.error(error);
+      setErrorMsg("Não foi possível carregar os usuários. Verifique se a API está online.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // --- LÓGICA DE FILTRO ---
   const filteredUsers = users.filter(user => {
-    const matchesSearch = user.nome.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.cpf.includes(searchTerm);
-    const matchesUnit = filterUnit === "Todas as Unidades" || user.unidade === filterUnit;
+    // Usamos fallback (|| '') para evitar erros caso a API devolva algum campo nulo
+    const nome = user.nome || '';
+    const email = user.email || '';
+    const cpf = user.cpf || '';
+    const unidade = user.unidade || 'SENAI Campinas'; // Default caso não venha da API
     
-    // Mapeando o filtro de status para o texto exato
+    // Adaptando o status da biometria da API (que costuma ser true/false) para o seu texto
+    const statusBio = user.biometria ? "Cadastrada" : "Pendente"; 
+
+    const matchesSearch = nome.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          cpf.includes(searchTerm);
+                          
+    const matchesUnit = filterUnit === "Todas as Unidades" || unidade === filterUnit;
+    
     let matchesStatus = true;
-    if (filterStatus === "Biometria Cadastrada") matchesStatus = user.statusBiometria === "Cadastrada";
-    if (filterStatus === "Biometria Pendente") matchesStatus = user.statusBiometria === "Pendente";
-    if (filterStatus === "Biometria Não Cadastrada") matchesStatus = user.statusBiometria === "Não Cadastrada";
+    if (filterStatus === "Biometria Cadastrada") matchesStatus = statusBio === "Cadastrada";
+    if (filterStatus === "Biometria Pendente") matchesStatus = statusBio === "Pendente";
+    if (filterStatus === "Biometria Não Cadastrada") matchesStatus = statusBio === "Não Cadastrada";
 
     return matchesSearch && matchesUnit && matchesStatus;
   });
 
-  // Funções de Ação
-  const handleDelete = (user) => {
+  // --- FUNÇÕES DE AÇÃO ---
+  const handleDelete = async (user) => {
     if (window.confirm(`Tem certeza que deseja remover ${user.nome}?`)) {
-      setUsers(users.filter(u => u.id !== user.id));
+      try {
+        const token = localStorage.getItem('accessToken');
+        // Exemplo de chamada de exclusão na API
+        const response = await fetch(`http://localhost:8080/api/users/${user.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+          setUsers(users.filter(u => u.id !== user.id)); // Atualiza a tela após deletar no banco
+        } else {
+          alert('Erro ao excluir usuário no servidor.');
+        }
+      } catch (error) {
+        alert('Erro de conexão ao tentar excluir.');
+      }
     }
   };
 
@@ -65,22 +113,24 @@ export function Usuarios() {
     setIsDetailsOpen(false);
   };
 
-  // Helper de classe CSS
-  const getCargoClass = (cargo) => {
-    if (cargo === 'Administrador') return 'badge-role admin';
-    if (cargo === 'Funcionário') return 'badge-role func';
-    if (cargo === 'Aluno') return 'badge-role aluno';
+  // --- HELPERS CSS ---
+  const getCargoClass = (role) => {
+    // Adaptando para os roles reais que vêm da API (em uppercase geralmente)
+    const cargoNormalizado = role?.toUpperCase() || '';
+    if (cargoNormalizado === 'ADMIN' || cargoNormalizado === 'SUPERADMIN') return 'badge-role admin';
+    if (cargoNormalizado === 'EMPLOYEE') return 'badge-role func';
+    if (cargoNormalizado === 'STUDENT') return 'badge-role aluno';
     return 'badge-role convidado';
   };
 
-  const getBioClass = (status) => {
-    if (status === 'Cadastrada') return 'badge-bio cadastrada';
-    if (status === 'Pendente') return 'badge-bio pendente';
-    return 'badge-bio nao-cadastrada';
+  const getBioClass = (biometriaBool) => {
+    if (biometriaBool) return 'badge-bio cadastrada';
+    return 'badge-bio pendente';
   };
 
   return (
     <div className="dashboard-layout">
+      {/* ⚠️ Se a Sidebar estiver duplicada, APAGUE a linha abaixo! */}
       <Sidebar />
 
       <main className="content-area">
@@ -129,6 +179,13 @@ export function Usuarios() {
             </div>
         </section>
 
+        {/* MENSAGEM DE ERRO (Se a API falhar) */}
+        {errorMsg && (
+          <div style={{ padding: '15px', backgroundColor: '#FEF2F2', color: '#DC2626', borderRadius: '8px', marginBottom: '20px' }}>
+            <i className="fa-solid fa-triangle-exclamation"></i> {errorMsg}
+          </div>
+        )}
+
         {/* Tabela */}
         <section className="table-card" style={{border: '1px solid #E5E7EB', borderRadius:'8px', overflow:'hidden'}}>
             <div className="table-responsive">
@@ -144,34 +201,49 @@ export function Usuarios() {
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredUsers.map(user => (
-                            <tr key={user.id}>
-                                <td>
-                                    <div className="user-info-cell">
-                                        <div className="avatar-circle-sm">
-                                            {user.nome.substring(0,2).toUpperCase()}
+                        {isLoading ? (
+                            <tr><td colSpan="6" style={{textAlign: 'center', padding: '20px'}}>Carregando usuários...</td></tr>
+                        ) : filteredUsers.length === 0 ? (
+                            <tr><td colSpan="6" style={{textAlign: 'center', padding: '20px'}}>Nenhum usuário encontrado.</td></tr>
+                        ) : (
+                            filteredUsers.map(user => (
+                                <tr key={user.id}>
+                                    <td>
+                                        <div className="user-info-cell">
+                                            <div className="avatar-circle-sm">
+                                                {user.nome ? user.nome.substring(0,2).toUpperCase() : 'US'}
+                                            </div>
+                                            <div className="user-text-group">
+                                                <strong>{user.nome || 'Usuário'}</strong>
+                                                <span>{user.unidade || 'SENAI Campinas'}</span>
+                                            </div>
                                         </div>
-                                        <div className="user-text-group">
-                                            <strong>{user.nome}</strong>
-                                            <span>{user.unidade}</span>
+                                    </td>
+                                    <td style={{fontFamily:'monospace', fontSize:'12px'}}>{user.cpf || 'Não informado'}</td>
+                                    <td>{user.email}</td>
+                                    <td>
+                                        <span className={getCargoClass(user.role || user.cargo)}>
+                                            {/* Traduz o role do banco para a tela */}
+                                            {user.role === 'SUPERADMIN' || user.role === 'ADMIN' ? 'Administrador' : 
+                                             user.role === 'EMPLOYEE' ? 'Funcionário' : 
+                                             user.role === 'STUDENT' ? 'Aluno' : 'Convidado'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span className={getBioClass(user.biometria)}>
+                                            {user.biometria ? 'Cadastrada' : 'Pendente'}
+                                        </span>
+                                    </td>
+                                    <td className="actions-cell" style={{textAlign: 'right'}}>
+                                        <div style={{ display: 'flex', gap: '15px', justifyContent: 'flex-end' }}>
+                                            <i className="fa-regular fa-eye action-btn" style={{cursor: 'pointer', color: '#6B7280'}} onClick={() => handleOpenDetails(user)}></i>
+                                            <i className="fa-regular fa-pen-to-square action-btn" style={{cursor: 'pointer', color: '#6B7280'}} onClick={() => handleOpenEdit(user)}></i>
+                                            <i className="fa-regular fa-trash-can action-btn delete" style={{cursor: 'pointer', color: '#EF4444'}} onClick={() => handleDelete(user)}></i>
                                         </div>
-                                    </div>
-                                </td>
-                                <td style={{fontFamily:'monospace', fontSize:'12px'}}>{user.cpf}</td>
-                                <td>{user.email}</td>
-                                <td>
-                                    <span className={getCargoClass(user.cargo)}>{user.cargo}</span>
-                                </td>
-                                <td>
-                                    <span className={getBioClass(user.statusBiometria)}>{user.statusBiometria}</span>
-                                </td>
-                                <td className="actions-cell">
-                                    <i className="fa-regular fa-eye action-btn" onClick={() => handleOpenDetails(user)}></i>
-                                    <i className="fa-regular fa-pen-to-square action-btn" onClick={() => handleOpenEdit(user)}></i>
-                                    <i className="fa-regular fa-trash-can action-btn delete" onClick={() => handleDelete(user)}></i>
-                                </td>
-                            </tr>
-                        ))}
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
@@ -185,15 +257,12 @@ export function Usuarios() {
             </div>
             <div className="summary-box">
                 <span>Biometrias Cadastradas</span>
-                <h3 className="green">{users.filter(u => u.statusBiometria === 'Cadastrada').length}</h3>
+                {/* Considerando user.biometria como boolean vindo da API */}
+                <h3 className="green">{users.filter(u => u.biometria).length}</h3>
             </div>
             <div className="summary-box">
-                <span>Pendentes</span>
-                <h3 className="orange">{users.filter(u => u.statusBiometria === 'Pendente').length}</h3>
-            </div>
-            <div className="summary-box">
-                <span>Não Cadastradas</span>
-                <h3 className="red">{users.filter(u => u.statusBiometria === 'Não Cadastrada').length}</h3>
+                <span>Pendentes / Não Cadastradas</span>
+                <h3 className="orange">{users.filter(u => !u.biometria).length}</h3>
             </div>
         </section>
 
@@ -213,7 +282,6 @@ export function Usuarios() {
         usuario={selectedUser} 
       />
 
-      {/* Reutilizando Modal de Edição para Novo Usuário (vazio) */}
       <ModalEditarUsuarios 
         isOpen={isNewUserOpen} 
         onClose={() => setIsNewUserOpen(false)} 
