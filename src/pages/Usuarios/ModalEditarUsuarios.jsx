@@ -26,11 +26,30 @@ const getCurrentUserInfo = () => {
   }
 };
 
-// Função para determinar quais unidades o usuário pode ver
-const getAvailableUnits = (userRole, userMainUnitId) => {
-  // SUPERADMIN: carrega todas
-  // ADMIN: apenas a sua unidade
-  return { role: userRole, main_unit_id: userMainUnitId };
+// Validar se pode editar um usuário
+const canEditUser = (targetUser, currentUserInfo) => {
+  if (!currentUserInfo) return false;
+  
+  // SUPERADMIN pode editar qualquer usuário
+  if (currentUserInfo.role === 'SUPERADMIN') {
+    return true;
+  }
+  
+  // ADMIN pode editar apenas usuários (USER) da sua unidade
+  if (currentUserInfo.role === 'ADMIN') {
+    // ADMIN não pode editar ADMIN ou SUPERADMIN
+    if (targetUser?.role === 'ADMIN' || targetUser?.role === 'SUPERADMIN') {
+      return false;
+    }
+    // ADMIN só pode editar usuários da mesma unidade
+    if (targetUser?.main_unit_id === currentUserInfo.main_unit_id) {
+      return true;
+    }
+    return false;
+  }
+  
+  // USER não pode editar ninguém
+  return false;
 };
 
 export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError, token }) {
@@ -50,6 +69,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
   const [unitsError, setUnitsError] = useState('');
   const [currentUserInfo, setCurrentUserInfo] = useState(null);
   const [units, setUnits] = useState([]);
+  const [permissionDenied, setPermissionDenied] = useState(false);
 
   useEffect(() => {
     const userInfo = getCurrentUserInfo();
@@ -121,6 +141,14 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
 
   useEffect(() => {
     if (usuario) {
+      // Verificar permissão para editar este usuário
+      if (!canEditUser(usuario, currentUserInfo)) {
+        setPermissionDenied(true);
+        setErrorMessage('Você não tem permissão para editar este usuário.');
+      } else {
+        setPermissionDenied(false);
+      }
+      
       setFormData({
         name: usuario.name || '',
         email: usuario.email || '',
@@ -132,6 +160,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
         main_unit_id: usuario.main_unit_id || '',
       });
     } else {
+      setPermissionDenied(false);
       setFormData({
         name: '',
         email: '',
@@ -145,7 +174,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
     }
     setErrorMessage('');
     setUnitsError('');
-  }, [usuario, isOpen]);
+  }, [usuario, isOpen, currentUserInfo]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -183,7 +212,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
         : null;
 
       if (birthdate && Number.isNaN(birthdate.getTime())) {
-        throw new Error('Data de nascimento inv�lida.');
+        throw new Error('Data de nascimento inválida.');
       }
 
       const payload = {

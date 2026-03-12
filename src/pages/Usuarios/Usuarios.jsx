@@ -177,8 +177,39 @@ export function Usuarios() {
     fetchUsers();
   }, [fetchUsers]);
 
+  // Validar se o usuário pode desativar outro usuário
+  const canDeactivateUser = (targetUser) => {
+    const currentUser = getCurrentUserInfo();
+    
+    // SUPERADMIN pode desativar qualquer usuário (admin e user)
+    if (currentUser?.role === 'SUPERADMIN') {
+      return true;
+    }
+    
+    // ADMIN pode desativar apenas usuários (USER) da sua unidade
+    if (currentUser?.role === 'ADMIN') {
+      // ADMIN não pode desativar ADMIN ou SUPERADMIN
+      if (targetUser.role === 'ADMIN' || targetUser.role === 'SUPERADMIN') {
+        return false;
+      }
+      // ADMIN só pode desativar usuários da mesma unidade
+      if (targetUser.main_unit_id === currentUser.main_unit_id) {
+        return true;
+      }
+      return false;
+    }
+    
+    // USER não pode desativar ninguém
+    return false;
+  };
+
   // Funções de Ação
   const handleDeactivate = (user) => {
+    if (!canDeactivateUser(user)) {
+      showToast('Você não tem permissão para desativar este usuário.', 'error');
+      return;
+    }
+
     if (
       window.confirm(
         `Tem certeza que deseja desativar ${user.name}? Esta ação não pode ser desfeita.`
@@ -384,7 +415,12 @@ export function Usuarios() {
                                 <td className="actions-cell" style={{textAlign: 'right'}}>
                                     <i className="fa-regular fa-eye action-btn" title="Detalhes" onClick={() => handleOpenDetails(user)}></i>
                                     <i className="fa-regular fa-pen-to-square action-btn" title="Editar" onClick={() => handleOpenEdit(user)}></i>
-                                    <i className="fa-regular fa-ban action-btn delete" title="Desativar" onClick={() => handleDeactivate(user)}></i>
+                                    <i 
+                                      className={`fa-regular fa-ban action-btn delete ${!canDeactivateUser(user) ? 'disabled' : ''}`}
+                                      title={canDeactivateUser(user) ? 'Desativar' : 'Você não tem permissão para desativar este usuário'}
+                                      onClick={() => canDeactivateUser(user) && handleDeactivate(user)}
+                                      style={{cursor: canDeactivateUser(user) ? 'pointer' : 'not-allowed', opacity: canDeactivateUser(user) ? 1 : 0.5}}
+                                    ></i>
                                 </td>
                             </tr>
                         ))}
