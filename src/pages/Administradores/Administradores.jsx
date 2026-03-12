@@ -121,6 +121,74 @@ export function Administradores() {
     }
   };
 
+  const handleActivate = async (admin) => {
+    const confirmacao = window.confirm(
+      `Tem certeza que deseja reativar o administrador "${admin.name}"?\n\nEle voltará a ter acesso ao sistema.`
+    );
+
+    if (!confirmacao) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/admins/${admin.id}/activate`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 403) {
+          throw new Error('Acesso negado.');
+        }
+        if (response.status === 404) {
+          throw new Error('Administrador não encontrado.');
+        }
+        throw new Error('Não foi possível reativar o administrador.');
+      }
+
+      fetchAdmins();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao reativar administrador.');
+    }
+  };
+
+  const handleDeleteAdmin = async (admin) => {
+    const confirmacao = window.confirm(
+      `Tem certeza que deseja EXCLUIR PERMANENTEMENTE o administrador "${admin.name}"?\n\nEsta ação não pode ser desfeita!`
+    );
+
+    if (!confirmacao) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/admins/${admin.id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 403) {
+          throw new Error('Acesso negado.');
+        }
+        if (response.status === 404) {
+          throw new Error('Administrador não encontrado.');
+        }
+        const error = await response.json();
+        throw new Error(error.message || 'Não foi possível excluir o administrador.');
+      }
+
+      fetchAdmins();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao excluir administrador.');
+    }
+  };
+
   const getStatusClass = (status) => {
     if (status === 'ATIVO') return 'badge-active';
     if (status === 'INATIVO') return 'badge-inactive';
@@ -263,12 +331,19 @@ export function Administradores() {
                                       title="Editar"
                                       onClick={() => handleEditAdmin(admin)}
                                     ></i>
-                                    {admin.status === 'ATIVO' && (
+                                    {admin.status === 'ATIVO' ? (
                                       <i 
                                         className="fa-regular fa-circle-xmark" 
                                         title="Desativar"
                                         onClick={() => handleDeactivate(admin)}
                                         style={{ color: '#EF4444' }}
+                                      ></i>
+                                    ) : (
+                                      <i 
+                                        className="fa-regular fa-circle-check" 
+                                        title="Reativar"
+                                        onClick={() => handleActivate(admin)}
+                                        style={{ color: '#22C55E' }}
                                       ></i>
                                     )}
                                 </td>
@@ -345,6 +420,13 @@ export function Administradores() {
         admin={selectedAdmin}
         onSuccess={() => {
           fetchAdmins();
+        }}
+        onDelete={async () => {
+          if (selectedAdmin) {
+            await handleDeleteAdmin(selectedAdmin);
+            setIsEditOpen(false);
+            setSelectedAdmin(null);
+          }
         }}
       />
     </div>

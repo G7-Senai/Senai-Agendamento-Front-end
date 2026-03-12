@@ -7,6 +7,7 @@ const MENUS = {
   superadmin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
     { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
+    { label: 'Administradores', path: '/administradores', icon: 'fa-user-shield' },
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
     { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
     { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },

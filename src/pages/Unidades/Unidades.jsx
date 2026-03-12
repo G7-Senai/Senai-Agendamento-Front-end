@@ -145,6 +145,34 @@ export function Unidades() {
     }
   };
 
+  const handleDeleteUnit = async (unit) => {
+    const confirmacao = window.confirm(
+      `Tem certeza que deseja EXCLUIR PERMANENTEMENTE a unidade "${unit.nome}"?\n\nEsta ação não pode ser desfeita!`
+    );
+
+    if (!confirmacao) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/units/${unit.id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Não foi possível excluir a unidade.');
+      }
+
+      fetchUnits();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao excluir unidade.');
+    }
+  };
+
   const getStatusClass = (status) => {
     if (status === 'ATIVO') return 'active';
     if (status === 'INATIVO') return 'inactive';
@@ -326,6 +354,13 @@ export function Unidades() {
         }}
         unidade={selectedUnit}
         onSave={handleSaveEdit}
+        onDelete={async () => {
+          if (selectedUnit) {
+            await handleDeleteUnit(selectedUnit);
+            setIsEditOpen(false);
+            setSelectedUnit(null);
+          }
+        }}
         isSaving={isSavingEdit}
       />
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import './ModalNovoAdmin.css';
 
-export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess }) {
+export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -279,13 +279,32 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess }) {
           </div>
 
           {/* Rodapé */}
-          <div className="modal-footer">
-            <button type="button" className="btn-cancel" onClick={onClose} disabled={loading}>
-              Cancelar
+          <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+            <button 
+              type="button" 
+              className="btn-cancel" 
+              onClick={() => {
+                const confirmacao = window.confirm(
+                  `Tem certeza que deseja EXCLUIR PERMANENTEMENTE o administrador "${admin?.name}"?\n\nEsta ação não pode ser desfeita!`
+                );
+                if (confirmacao) {
+                  onDelete?.();
+                }
+              }} 
+              disabled={loading}
+              style={{ background: '#B91C1C', color: 'white', borderColor: '#B91C1C' }}
+            >
+              <i className="fa-regular fa-trash-can" style={{ marginRight: '6px' }}></i>
+              Excluir
             </button>
-            <button type="submit" className="btn-confirm" disabled={loading}>
-              {loading ? 'Salvando...' : 'Salvar Alterações'}
-            </button>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button type="button" className="btn-cancel" onClick={onClose} disabled={loading}>
+                Cancelar
+              </button>
+              <button type="submit" className="btn-confirm" disabled={loading}>
+                {loading ? 'Salvando...' : 'Salvar Alterações'}
+              </button>
+            </div>
           </div>
         </form>
 
