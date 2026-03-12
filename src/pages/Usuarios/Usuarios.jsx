@@ -15,10 +15,10 @@ const STATUS_LABELS = {
 const ROLE_LABELS = {
   SUPERADMIN: 'Super Admin',
   ADMIN: 'Admin',
-  USER: 'Usu�rio',
+  USER: 'Usuário',
 };
 
-// Fun��o para obter o role do usu�rio logado a partir do token JWT
+// Função para obter o role do usuário logado a partir do token JWT
 const getCurrentUserInfo = () => {
   try {
     const token = localStorage.getItem('accessToken');
@@ -429,7 +429,7 @@ export function Usuarios() {
             </div>
         </section>
 
-        {/* Pagina��o */}
+        {/* Paginação */}
         <div className="pagination-row">
           <button
             className="btn-page"
