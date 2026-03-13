@@ -1,59 +1,47 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 
 const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState(() => {
     const savedToken = localStorage.getItem('accessToken');
     const savedRole = localStorage.getItem('userRole');
+    const savedName = localStorage.getItem('userName');
+    const savedEmail = localStorage.getItem('userEmail');
+    const savedUnitId = localStorage.getItem('userUnitId');
 
     if (savedToken && savedRole) {
-      setUser({ token: savedToken, role: savedRole });
+      return { token: savedToken, role: savedRole, nome: savedName, email: savedEmail, unit_id: savedUnitId };
     }
-    setLoading(false);
-  }, []);
+    return null;
+  });
 
   const login = (userData) => {
-  localStorage.setItem('accessToken', userData.token);
-  localStorage.setItem('userRole', userData.role);
-  localStorage.setItem('userName', userData.nome);   
-  localStorage.setItem('userEmail', userData.email); 
-  setUser({ 
-    token: userData.token, 
-    role: userData.role,
-    nome: userData.nome,
-    email: userData.email
-  });
-};
-
-useEffect(() => {
-  const savedToken = localStorage.getItem('accessToken');
-  const savedRole = localStorage.getItem('userRole');
-  const savedName = localStorage.getItem('userName');   
-  const savedEmail = localStorage.getItem('userEmail'); 
-
-  if (savedToken && savedRole) {
-    setUser({ 
-      token: savedToken, 
-      role: savedRole,
-      nome: savedName,
-      email: savedEmail
+    localStorage.setItem('accessToken', userData.token);
+    localStorage.setItem('userRole', userData.role);
+    localStorage.setItem('userName', userData.nome);
+    localStorage.setItem('userEmail', userData.email);
+    if (userData.unit_id) localStorage.setItem('userUnitId', userData.unit_id);
+    setUser({
+      token: userData.token,
+      role: userData.role,
+      nome: userData.nome,
+      email: userData.email,
+      unit_id: userData.unit_id || null
     });
-  }
-  setLoading(false);
-}, []);
+  };
 
   const logout = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userUnitId');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated: !!user, user, login, logout, loading }}>
+    <AuthContext.Provider value={{ isAuthenticated: !!user, user, login, logout, loading: false }}>
       {children}
     </AuthContext.Provider>
   );

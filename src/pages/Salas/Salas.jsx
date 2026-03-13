@@ -42,7 +42,7 @@ export function Salas() {
       const params = new URLSearchParams({ page, limit });
       if (statusFilter) params.append('status', statusFilter);
 
-      const res = await fetch(`/api/spaces?${params.toString()}`, {
+      const res = await fetch(`/api/spaces/all?${params.toString()}`, {
         headers: authHeader(),
       });
 
@@ -66,7 +66,7 @@ export function Salas() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, user?.token]);
+  }, [page, statusFilter, user?.token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchSalas();
@@ -83,7 +83,7 @@ export function Salas() {
   // --- CRIAR / EDITAR ---
   const handleSave = async (formData, salaId) => {
     const isEdit = !!salaId;
-    const url = isEdit ? `/api/spaces/${salaId}` : '/api/spaces';
+    const url = isEdit ? `/api/spaces/update/${salaId}` : '/api/spaces/create';
     const method = isEdit ? 'PATCH' : 'POST';
 
     const res = await fetch(url, {
@@ -103,7 +103,7 @@ export function Salas() {
   // --- DESATIVAR ---
   const handleDeactivate = async (sala) => {
     try {
-      const res = await fetch(`/api/spaces/${sala.id}/deactivate`, {
+      const res = await fetch(`/api/spaces/deactivate/${sala.id}`, {
         method: 'PATCH',
         headers: authHeader(),
       });

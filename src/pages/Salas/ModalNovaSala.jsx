@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 import './Salas.css';
 
 const DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
@@ -9,7 +10,6 @@ const DEFAULT_FORM = {
   approval_needed: false,
   maintenance_time: 0,
   // UI only
-  unidade: '',
   deviceMode: 'existente',
   deviceSelected: 'Nenhum',
   dias: ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'],
@@ -25,10 +25,10 @@ const DEFAULT_FORM = {
 };
 
 export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
+  const { user } = useAuth();
   const [form, setForm] = useState(DEFAULT_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
   useEffect(() => {
     if (sala) {
       setForm({
@@ -68,14 +68,18 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
     setError('');
     if (!form.name.trim()) { setError('O nome da sala é obrigatório.'); return; }
     if (!form.capacity || Number(form.capacity) <= 0) { setError('A capacidade deve ser maior que zero.'); return; }
-
-    // Apenas os campos que a API aceita
     const payload = {
       name: form.name.trim(),
       capacity: Number(form.capacity),
       approval_needed: form.approval_needed,
       maintenance_time: Number(form.maintenance_time) || 0,
     };
+
+    if (!sala) {
+      payload.unit_id = user?.unit_id;
+      payload.status = 'ATIVO';
+      payload.device_id = `auto-${Date.now()}`;
+    }
 
     setLoading(true);
     try {
@@ -128,17 +132,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
               />
             </div>
 
-            <div className="form-group full">
-              <label>Unidade SENAI *</label>
-              <select value={form.unidade} onChange={e => set('unidade', e.target.value)} disabled={loading}>
-                <option value="">Selecione uma unidade</option>
-                <option>SENAI Campinas</option>
-                <option>SENAI São Paulo</option>
-                <option>SENAI Jundiaí</option>
-                <option>SENAI Sorocaba</option>
-              </select>
-              <p className="help-text"><i className="fa-solid fa-circle-info"></i> Integração de unidades em breve</p>
-            </div>
+            {/* Unidade é detectada automaticamente do admin logado */}
 
             <div className="form-row-2">
               <div className="form-group">
