@@ -45,7 +45,7 @@ export function Unidades() {
         params.set('status', statusFilter);
       }
 
-      const response = await fetch(`/api/unidades?${params.toString()}`, {
+      const response = await fetch(`/api/units?${params.toString()}`, {
         cache: 'no-store',
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -90,7 +90,7 @@ export function Unidades() {
     setIsSavingEdit(true);
 
     try {
-      const response = await fetch(`/api/unidades/${selectedUnit.id}`, {
+      const response = await fetch(`/api/units/${selectedUnit.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -126,7 +126,7 @@ export function Unidades() {
     }
 
     try {
-      const response = await fetch(`/api/unidades/${unit.id}/status`, {
+      const response = await fetch(`/api/units/${unit.id}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -142,6 +142,34 @@ export function Unidades() {
       fetchUnits();
     } catch (error) {
       alert(error.message || 'Erro inesperado ao atualizar status da unidade.');
+    }
+  };
+
+  const handleDeleteUnit = async (unit) => {
+    const confirmacao = window.confirm(
+      `Tem certeza que deseja EXCLUIR PERMANENTEMENTE a unidade "${unit.nome}"?\n\nEsta ação não pode ser desfeita!`
+    );
+
+    if (!confirmacao) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/units/${unit.id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Não foi possível excluir a unidade.');
+      }
+
+      fetchUnits();
+    } catch (error) {
+      alert(error.message || 'Erro inesperado ao excluir unidade.');
     }
   };
 
@@ -326,6 +354,13 @@ export function Unidades() {
         }}
         unidade={selectedUnit}
         onSave={handleSaveEdit}
+        onDelete={async () => {
+          if (selectedUnit) {
+            await handleDeleteUnit(selectedUnit);
+            setIsEditOpen(false);
+            setSelectedUnit(null);
+          }
+        }}
         isSaving={isSavingEdit}
       />
 
