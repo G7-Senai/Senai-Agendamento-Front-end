@@ -78,7 +78,6 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }) {
     if (!sala) {
       payload.unit_id = user?.unit_id;
       payload.status = 'ATIVO';
-      payload.device_id = `auto-${Date.now()}`;
     }
 
     setLoading(true);
