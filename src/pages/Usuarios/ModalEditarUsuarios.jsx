@@ -81,7 +81,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
     if (isOpen && currentUserInfo) {
       const fetchUnits = async () => {
         try {
-          // ADMIN: usa sua própria unidade (não tem acesso a GET /api/unidades)
+          // ADMIN: usa sua própria unidade (não tem acesso a GET /api/units)
           if (currentUserInfo.role === 'ADMIN' && currentUserInfo.main_unit_id) {
             setUnits([{ id: currentUserInfo.main_unit_id, name: 'Sua unidade' }]);
             return;
@@ -89,7 +89,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
 
           // SUPERADMIN: carrega todas as unidades
           const params = new URLSearchParams({ limit: '100', status: 'ATIVO' });
-          const response = await fetch(`/api/unidades?${params.toString()}`, {
+          const response = await fetch(`/api/units?${params.toString()}`, {
             headers: {
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
