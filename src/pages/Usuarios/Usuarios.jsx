@@ -1,55 +1,244 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Sidebar } from '../../components/Sidebar';
 import { ModalDetalhesUsuarios } from './ModalDetalhesUsuarios';
 import { ModalEditarUsuarios } from './ModalEditarUsuarios';
-// Podemos reutilizar o ModalEditar para criar novo (passando usuario=null)
 import './Usuarios.css';
 
+const PAGE_SIZE = 10;
+
+const STATUS_LABELS = {
+  ATIVO: 'Ativo',
+  INATIVO: 'Inativo',
+};
+
+const ROLE_LABELS = {
+  SUPERADMIN: 'Super Admin',
+  ADMIN: 'Admin',
+  USER: 'Usuário',
+};
+
+// Função para obter o role do usuário logado a partir do token JWT
+const getCurrentUserInfo = () => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    if (!token) return null;
+
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return {
+      role: payload.role || null,
+      main_unit_id: payload.main_unit_id || null,
+    };
+  } catch {
+    return null;
+  }
+};
+
+const getCurrentUserRole = () => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    if (!token) return null;
+
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.role || null;
+  } catch {
+    return null;
+  }
+};
+
 export function Usuarios() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterUnit, setFilterUnit] = useState("Todas as Unidades");
-  const [filterStatus, setFilterStatus] = useState("Todos os Status");
+  const navigate = useNavigate();
+  const [users, setUsers] = useState([]);
+  const [meta, setMeta] = useState({ page: 1, total: 0, totalPages: 1 });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [toast, setToast] = useState(null);
+  const toastTimeoutRef = useRef(null);
 
   // Estados dos Modals
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
-  // Modal Novo Usuario (usa o mesmo de Editar)
+
+  // Modal Novo Usuario
   const [isNewUserOpen, setIsNewUserOpen] = useState(false);
 
-  // Dados Mockados (Baseado na sua imagem)
-  const initialUsers = [
-    { id: 1, nome: "Carlos Silva", cpf: "123.456.789-00", email: "carlos.silva@senai.br", cargo: "Administrador", unidade: "SENAI Campinas", departamento: "TI", statusBiometria: "Cadastrada", telefone: "(19) 98765-4321", dataCadastro: "14/01/2022" },
-    { id: 2, nome: "Ana Paula Santos", cpf: "987.654.321-00", email: "ana.santos@senai.br", cargo: "Funcionário", unidade: "SENAI Campinas", departamento: "RH", statusBiometria: "Cadastrada", telefone: "(19) 91234-5678", dataCadastro: "20/03/2023" },
-    { id: 3, nome: "Pedro Oliveira", cpf: "456.789.123-00", email: "pedro.oliveira@aluno.senai.br", cargo: "Aluno", unidade: "SENAI São Paulo", departamento: "Mecatrônica", statusBiometria: "Pendente", telefone: "(11) 99888-7777", dataCadastro: "10/02/2024" },
-    { id: 4, nome: "Maria Fernandes", cpf: "321.654.987-00", email: "maria.fernandes@aluno.senai.br", cargo: "Aluno", unidade: "SENAI Campinas", departamento: "Logística", statusBiometria: "Não Cadastrada", telefone: "(19) 95555-4444", dataCadastro: "05/05/2024" },
-    { id: 5, nome: "João Costa", cpf: "654.321.987-00", email: "joao.costa@senai.br", cargo: "Funcionário", unidade: "SENAI Jundiaí", departamento: "Manutenção", statusBiometria: "Cadastrada", telefone: "(11) 94444-3333", dataCadastro: "15/08/2023" },
-    { id: 6, nome: "Empresa Tech Solutions", cpf: "12.345.678/0001-90", email: "contato@techsolutions.com.br", cargo: "Funcionário", unidade: "SENAI São Paulo", departamento: "Terceirizado", statusBiometria: "Não Cadastrada", telefone: "(11) 3333-2222", dataCadastro: "01/01/2024" },
-    { id: 7, nome: "Visitante Externo", cpf: "987.654.321-00", email: "visitante.externo@senai.br", cargo: "Convidado", unidade: "SENAI Campinas", departamento: "Visita", statusBiometria: "Cadastrada", telefone: "(19) 91111-2222", dataCadastro: "Hoje" },
-  ];
+  const token = localStorage.getItem('accessToken');
 
-  const [users, setUsers] = useState(initialUsers);
+  const showToast = (message, type = 'success') => {
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    setToast({ message, type });
+    toastTimeoutRef.current = setTimeout(() => setToast(null), 3000);
+  };
 
-  // Lógica de Filtro
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.nome.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.cpf.includes(searchTerm);
-    const matchesUnit = filterUnit === "Todas as Unidades" || user.unidade === filterUnit;
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) {
+        clearTimeout(toastTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Verificar acesso ao carregar o componente
+  useEffect(() => {
+    const userRole = getCurrentUserRole();
+    if (userRole !== 'SUPERADMIN' && userRole !== 'ADMIN') {
+      navigate('/dashboard');
+    }
+  }, [navigate]);
+
+  const fetchUsers = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage('');
+
+    try {
+      const params = new URLSearchParams({
+        page: String(meta.page),
+        limit: String(PAGE_SIZE),
+      });
+
+      if (searchTerm.trim()) {
+        params.set('name', searchTerm.trim());
+      }
+
+      if (statusFilter) {
+        params.set('status', statusFilter);
+      }
+
+      const response = await fetch(`/api/users/all?${params.toString()}`, {
+        cache: 'no-store',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          throw new Error('Acesso negado. Verifique suas permissions.');
+        }
+
+        throw new Error('Falha ao carregar usuários.');
+      }
+
+      const result = await response.json();
+
+      const filterNonAdmins = (list) => list.filter((user) => user.role !== 'ADMIN' && user.role !== 'SUPERADMIN');
+      const filterByUnitScope = (list) => {
+        const currentUser = getCurrentUserInfo();
+        if (!currentUser) return list;
+        if (currentUser.role === 'SUPERADMIN') return list;
+        if (currentUser.role === 'ADMIN' && currentUser.main_unit_id) {
+          return list.filter((user) => user.main_unit_id === currentUser.main_unit_id);
+        }
+        return list;
+      };
+      const filterBySearch = (list) => {
+        const term = searchTerm.trim().toLowerCase();
+        if (!term) return list;
+        return list.filter((user) => {
+          const name = (user.name || '').toLowerCase();
+          const email = (user.email || '').toLowerCase();
+          return name.includes(term) || email.includes(term);
+        });
+      };
+
+      if (Array.isArray(result)) {
+        const filteredUsers = filterBySearch(filterByUnitScope(filterNonAdmins(result)));
+        setUsers(filteredUsers);
+        setMeta((previous) => ({
+          ...previous,
+          total: filteredUsers.length,
+          totalPages: 1,
+        }));
+      } else {
+        const filteredUsers = filterBySearch(filterByUnitScope(filterNonAdmins(result.data || [])));
+        setUsers(filteredUsers);
+        setMeta((previous) => ({
+          ...previous,
+          total: filteredUsers.length,
+          totalPages: result.meta?.totalPages || 1,
+        }));
+      }
+    } catch (error) {
+      const message = error.message || 'Erro inesperado ao buscar usuários.';
+      setUsers([]);
+      setErrorMessage(message);
+      showToast(message, 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [meta.page, searchTerm, statusFilter, token]);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Validar se o usuário pode desativar outro usuário
+  const canDeactivateUser = (targetUser) => {
+    const currentUser = getCurrentUserInfo();
     
-    // Mapeando o filtro de status para o texto exato
-    let matchesStatus = true;
-    if (filterStatus === "Biometria Cadastrada") matchesStatus = user.statusBiometria === "Cadastrada";
-    if (filterStatus === "Biometria Pendente") matchesStatus = user.statusBiometria === "Pendente";
-    if (filterStatus === "Biometria Não Cadastrada") matchesStatus = user.statusBiometria === "Não Cadastrada";
-
-    return matchesSearch && matchesUnit && matchesStatus;
-  });
+    // SUPERADMIN pode desativar qualquer usuário (admin e user)
+    if (currentUser?.role === 'SUPERADMIN') {
+      return true;
+    }
+    
+    // ADMIN pode desativar apenas usuários (USER) da sua unidade
+    if (currentUser?.role === 'ADMIN') {
+      // ADMIN não pode desativar ADMIN ou SUPERADMIN
+      if (targetUser.role === 'ADMIN' || targetUser.role === 'SUPERADMIN') {
+        return false;
+      }
+      // ADMIN só pode desativar usuários da mesma unidade
+      if (targetUser.main_unit_id === currentUser.main_unit_id) {
+        return true;
+      }
+      return false;
+    }
+    
+    // USER não pode desativar ninguém
+    return false;
+  };
 
   // Funções de Ação
-  const handleDelete = (user) => {
-    if (window.confirm(`Tem certeza que deseja remover ${user.nome}?`)) {
-      setUsers(users.filter(u => u.id !== user.id));
+  const handleDeactivate = (user) => {
+    if (!canDeactivateUser(user)) {
+      showToast('Você não tem permissão para desativar este usuário.', 'error');
+      return;
+    }
+
+    if (
+      window.confirm(
+        `Tem certeza que deseja desativar ${user.name}? Esta ação não pode ser desfeita.`
+      )
+    ) {
+      deactivateUser(user);
+    }
+  };
+
+  const deactivateUser = async (user) => {
+    try {
+      const response = await fetch(`/api/users/deactivate/${user.id}`, {
+        method: 'PATCH',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Falha ao desativar usuário.');
+      }
+
+      setUsers(users.map(u => (u.id === user.id ? { ...u, status: 'INATIVO' } : u)));
+      setErrorMessage('');
+      showToast('Usuário desativado com sucesso.');
+    } catch (error) {
+      const message = error.message || 'Erro ao desativar usuário.';
+      setErrorMessage(message);
+      showToast(message, 'error');
     }
   };
 
@@ -65,18 +254,48 @@ export function Usuarios() {
     setIsDetailsOpen(false);
   };
 
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    setMeta((previous) => ({ ...previous, page: 1 }));
+  };
+
+  const handleStatusFilterChange = (e) => {
+    setStatusFilter(e.target.value);
+    setMeta((previous) => ({ ...previous, page: 1 }));
+  };
+
+  const handlePageChange = (newPage) => {
+    setMeta((previous) => ({
+      ...previous,
+      page: newPage,
+    }));
+  };
+
+  const handleUserSaved = (payload) => {
+    setIsEditOpen(false);
+    setIsNewUserOpen(false);
+    setSelectedUser(null);
+    fetchUsers();
+
+    if (payload?.action === 'created') {
+      showToast('Usuário cadastrado com sucesso.');
+    }
+    if (payload?.action === 'updated') {
+      showToast('Usuário atualizado com sucesso.');
+    }
+  };
+
   // Helper de classe CSS
-  const getCargoClass = (cargo) => {
-    if (cargo === 'Administrador') return 'badge-role admin';
-    if (cargo === 'Funcionário') return 'badge-role func';
-    if (cargo === 'Aluno') return 'badge-role aluno';
+  const getRoleClass = (role) => {
+    if (role === 'SUPERADMIN') return 'badge-role admin';
+    if (role === 'ADMIN') return 'badge-role func';
+    if (role === 'USER') return 'badge-role aluno';
     return 'badge-role convidado';
   };
 
-  const getBioClass = (status) => {
-    if (status === 'Cadastrada') return 'badge-bio cadastrada';
-    if (status === 'Pendente') return 'badge-bio pendente';
-    return 'badge-bio nao-cadastrada';
+  const getStatusClass = (status) => {
+    if (status === 'ATIVO') return 'status-badge ativo';
+    return 'status-badge inativo';
   };
 
   return (
@@ -84,12 +303,20 @@ export function Usuarios() {
       <Sidebar />
 
       <main className="content-area">
+
+        {toast && (
+          <div className="toast-container">
+            <div className={`toast ${toast.type}`}> 
+              {toast.message}
+            </div>
+          </div>
+        )}
         
         {/* Header */}
         <header className="page-header-row">
             <div>
-                <h1>Gerenciar Usuários</h1>
-                <p>{users.length} usuários cadastrados</p>
+                <h1>Gestão de Usuários</h1>
+                <p>{meta.total} usuários cadastrados</p>
             </div>
             <button className="btn-primary-dark" onClick={() => setIsNewUserOpen(true)}>
                 <i className="fa-solid fa-plus"></i> Novo Usuário
@@ -97,78 +324,103 @@ export function Usuarios() {
         </header>
 
         {/* Filtros */}
-        <section className="filters-row">
-            <div className="search-input-box">
-                <i className="fa-solid fa-magnifying-glass"></i>
+        <section className="filter-card">
+            <div className="filter-grid">
+                <div className="filter-group">
+                    <label>Buscar por Nome/Email</label>
+                    <div className="input-icon-wrapper">
+                        <i className="fa-solid fa-magnifying-glass"></i>
                 <input 
                     type="text" 
-                    placeholder="Buscar por nome, e-mail ou CPF/CNPJ..." 
+                    placeholder="Digite o nome ou e-mail..." 
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={handleSearchChange}
                 />
-            </div>
-            
-            <div className="filter-select-box">
-                <i className="fa-solid fa-filter"></i>
-                <select value={filterUnit} onChange={(e) => setFilterUnit(e.target.value)}>
-                    <option>Todas as Unidades</option>
-                    <option>SENAI Campinas</option>
-                    <option>SENAI São Paulo</option>
-                    <option>SENAI Jundiaí</option>
-                </select>
-            </div>
-
-            <div className="filter-select-box">
-                <i className="fa-solid fa-filter"></i>
-                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-                    <option>Todos os Status</option>
-                    <option>Biometria Cadastrada</option>
-                    <option>Biometria Pendente</option>
-                    <option>Biometria Não Cadastrada</option>
-                </select>
+                    </div>
+                </div>
+                <div className="filter-group">
+                    <label>Filtrar por Status</label>
+              <select value={statusFilter} onChange={handleStatusFilterChange}>
+                      <option value="">Todos os Status</option>
+                <option value="ATIVO">Ativo</option>
+                <option value="INATIVO">Inativo</option>
+                    </select>
+                </div>
             </div>
         </section>
 
         {/* Tabela */}
-        <section className="table-card" style={{border: '1px solid #E5E7EB', borderRadius:'8px', overflow:'hidden'}}>
+        <section className="table-card">
             <div className="table-responsive">
-                <table className="clean-table">
+                <table className="blue-header-table">
                     <thead>
                         <tr>
-                            <th>USUÁRIO</th>
-                            <th>CPF/CNPJ</th>
+                            <th style={{ width: '30%' }}>NOME</th>
                             <th>E-MAIL</th>
-                            <th>CARGO</th>
-                            <th>STATUS BIOMETRIA</th>
-                            <th style={{textAlign:'right'}}>AÇÕES</th>
+                            <th>IDENTIFICADOR</th>
+                            <th>FUNÇÃO</th>
+                            <th>STATUS</th>
+                            <th style={{ textAlign: 'right' }}>AÇÕES</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredUsers.map(user => (
+
+                        {isLoading && (
+                          <tr>
+                            <td colSpan="6" style={{ textAlign: 'center', padding: '30px' }}>
+                              Carregando usuários...
+                            </td>
+                          </tr>
+                        )}
+
+                        {!isLoading && errorMessage && (
+                          <tr>
+                            <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#B91C1C' }}>
+                              {errorMessage}
+                            </td>
+                          </tr>
+                        )}
+
+                        {!isLoading && users.length === 0 && !errorMessage && (
+                          <tr>
+                            <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#6B7280' }}>
+                              Nenhum usuário encontrado.
+                            </td>
+                          </tr>
+                        )}
+
+                        {users.map((user) => (
                             <tr key={user.id}>
                                 <td>
-                                    <div className="user-info-cell">
-                                        <div className="avatar-circle-sm">
-                                            {user.nome.substring(0,2).toUpperCase()}
-                                        </div>
-                                        <div className="user-text-group">
-                                            <strong>{user.nome}</strong>
-                                            <span>{user.unidade}</span>
+                                    <div className="unit-info-cell">
+                                        <div className="unit-icon"><i className="fa-regular fa-user"></i></div>
+                                        <div className="unit-text">
+                                            <strong>{user.name}</strong>
+                                            <span style={{fontSize:'12px', color:'#6B7280'}}>{user.email}</span>
                                         </div>
                                     </div>
                                 </td>
-                                <td style={{fontFamily:'monospace', fontSize:'12px'}}>{user.cpf}</td>
                                 <td>{user.email}</td>
+                                <td style={{fontFamily:'monospace', fontSize:'12px'}}>{user.identifier}</td>
                                 <td>
-                                    <span className={getCargoClass(user.cargo)}>{user.cargo}</span>
+                                    <span className={getRoleClass(user.role)}>
+                                        {ROLE_LABELS[user.role] || user.role}
+                                    </span>
                                 </td>
                                 <td>
-                                    <span className={getBioClass(user.statusBiometria)}>{user.statusBiometria}</span>
+                                    <span className={getStatusClass(user.status)}>
+                                        {STATUS_LABELS[user.status] || user.status}
+                                    </span>
                                 </td>
-                                <td className="actions-cell">
-                                    <i className="fa-regular fa-eye action-btn" onClick={() => handleOpenDetails(user)}></i>
-                                    <i className="fa-regular fa-pen-to-square action-btn" onClick={() => handleOpenEdit(user)}></i>
-                                    <i className="fa-regular fa-trash-can action-btn delete" onClick={() => handleDelete(user)}></i>
+                                <td className="actions-cell" style={{textAlign: 'right'}}>
+                                    <i className="fa-regular fa-eye action-btn" title="Detalhes" onClick={() => handleOpenDetails(user)}></i>
+                                    <i className="fa-regular fa-pen-to-square action-btn" title="Editar" onClick={() => handleOpenEdit(user)}></i>
+                                    <i 
+                                      className={`fa-regular fa-ban action-btn delete ${!canDeactivateUser(user) ? 'disabled' : ''}`}
+                                      title={canDeactivateUser(user) ? 'Desativar' : 'Você não tem permissão para desativar este usuário'}
+                                      onClick={() => canDeactivateUser(user) && handleDeactivate(user)}
+                                      style={{cursor: canDeactivateUser(user) ? 'pointer' : 'not-allowed', opacity: canDeactivateUser(user) ? 1 : 0.5}}
+                                    ></i>
                                 </td>
                             </tr>
                         ))}
@@ -177,25 +429,26 @@ export function Usuarios() {
             </div>
         </section>
 
-        {/* Cards Rodapé */}
-        <section className="summary-row">
-            <div className="summary-box">
-                <span>Total de Usuários</span>
-                <h3>{users.length}</h3>
-            </div>
-            <div className="summary-box">
-                <span>Biometrias Cadastradas</span>
-                <h3 className="green">{users.filter(u => u.statusBiometria === 'Cadastrada').length}</h3>
-            </div>
-            <div className="summary-box">
-                <span>Pendentes</span>
-                <h3 className="orange">{users.filter(u => u.statusBiometria === 'Pendente').length}</h3>
-            </div>
-            <div className="summary-box">
-                <span>Não Cadastradas</span>
-                <h3 className="red">{users.filter(u => u.statusBiometria === 'Não Cadastrada').length}</h3>
-            </div>
-        </section>
+        {/* Paginação */}
+        <div className="pagination-row">
+          <button
+            className="btn-page"
+            onClick={() => handlePageChange(meta.page - 1)}
+            disabled={meta.page <= 1 || isLoading}
+          >
+            Anterior
+          </button>
+
+          <span>Página {meta.page} de {meta.totalPages || 1}</span>
+
+          <button
+            className="btn-page"
+            onClick={() => handlePageChange(meta.page + 1)}
+            disabled={meta.page >= (meta.totalPages || 1) || isLoading}
+          >
+            Próxima
+          </button>
+        </div>
 
       </main>
 
@@ -210,14 +463,20 @@ export function Usuarios() {
       <ModalEditarUsuarios
         isOpen={isEditOpen} 
         onClose={() => setIsEditOpen(false)} 
-        usuario={selectedUser} 
+        usuario={selectedUser}
+        onSave={handleUserSaved}
+        onError={(message) => showToast(message, 'error')}
+        token={token}
       />
 
       {/* Reutilizando Modal de Edição para Novo Usuário (vazio) */}
       <ModalEditarUsuarios 
         isOpen={isNewUserOpen} 
         onClose={() => setIsNewUserOpen(false)} 
-        usuario={null} 
+        usuario={null}
+        onSave={handleUserSaved}
+        onError={(message) => showToast(message, 'error')}
+        token={token}
       />
 
     </div>
