@@ -1,6 +1,12 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
+// Importações do Sistema de Segurança
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { Unauthorized } from './pages/Unauthorized/Unauthorized';
+import { ConstructionPage } from './components/ConstructionPage';
+
 // Importações das Páginas
 import { Login } from './pages/Login/Login';
 import { Dashboard } from './pages/Dashboard/Dashboard';
@@ -12,52 +18,67 @@ import { Administradores } from './pages/Administradores/Administradores';
 import { Dispositivos } from './pages/Dispositivos/Dispositivos';
 import { Relatorios } from './pages/Relatorios/Relatorios';
 import { Logs } from './pages/Auditoria/Auditoria';
-
-// Mantendo a página de Aprovações que estava chegando no conflito
 import Aprovacoes from './pages/Aprovacoes/Aprovacoes';
-
-function SuperadminOnly({ children }) {
-  const userRole = (localStorage.getItem('userRole') || '').toLowerCase();
-
-  if (!userRole) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (userRole !== 'superadmin') {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return children;
-}
+import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeToggle } from './components/ThemeToggle';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Rota Inicial e Login */}
-        <Route path="/" element={<Navigate to="/login" />} />
-        <Route path="/login" element={<Login />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <ThemeToggle />
+          <Routes>
 
-        {/* Rotas do Sistema */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route
-          path="/unidades"
-          element={
-            <SuperadminOnly>
-              <Unidades />
-            </SuperadminOnly>
-          }
-        />
-        <Route path="/salas" element={<Salas />} />
-        <Route path="/usuarios" element={<Usuarios />} />
-        <Route path="/administradores" element={<Administradores />} />
-        <Route path="/dispositivos" element={<Dispositivos />} />
-        <Route path="/feriados" element={<Feriados />} />
-        <Route path="/aprovacoes" element={<Aprovacoes />} />
-        <Route path="/relatorios" element={<Relatorios />} />
-        <Route path="/logs" element={<Logs />} />
-      </Routes>
-    </BrowserRouter>
+            {/* --- ROTAS PÚBLICAS --- */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+            <Route path="/em-construcao" element={<ConstructionPage />} />
+
+            {/* --- ROTAS PROTEGIDAS --- */}
+            {/* Acesso Geral (Qualquer um logado entra) */}
+            <Route path="/dashboard" element={
+              <ProtectedRoute><Dashboard /></ProtectedRoute>
+            } />
+
+            {/* Acesso ADMIN e SUPERADMIN */}
+            <Route path="/usuarios" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Usuarios /></ProtectedRoute>
+            } />
+            <Route path="/salas" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin', 'diretor']}><Salas /></ProtectedRoute>
+            } />
+            <Route path="/dispositivos" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Dispositivos /></ProtectedRoute>
+            } />
+            <Route path="/feriados" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Feriados /></ProtectedRoute>
+            } />
+            <Route path="/aprovacoes" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Aprovacoes /></ProtectedRoute>
+            } />
+            <Route path="/relatorios" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Relatorios /></ProtectedRoute>
+            } />
+
+            {/* Acesso EXCLUSIVO SUPERADMIN */}
+            <Route path="/unidades" element={
+              <ProtectedRoute allowedRoles={['superadmin']}><Unidades /></ProtectedRoute>
+            } />
+            <Route path="/administradores" element={
+              <ProtectedRoute allowedRoles={['superadmin']}><Administradores /></ProtectedRoute>
+            } />
+            <Route path="/logs" element={
+              <ProtectedRoute allowedRoles={['superadmin']}><Logs /></ProtectedRoute>
+            } />
+
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
