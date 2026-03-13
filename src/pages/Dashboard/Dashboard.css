@@ -2,7 +2,9 @@
 .dashboard-layout {
     display: flex;
     height: 100vh;
-    background-color: #F8F9FA; /* Fundo levemente cinza */
+    max-height: 100vh;      /* ← impede crescer além da tela */
+    overflow: hidden;        /* ← impede scroll no container pai */
+    background-color: #F8F9FA;
     font-family: 'Inter', sans-serif;
 }
 

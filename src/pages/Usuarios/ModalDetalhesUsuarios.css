@@ -100,6 +100,21 @@
 .badge-role.convidado { background: #F3F4F6; color: #4B5563; }
 
 .divider { height: 1px; background: #E5E7EB; margin-bottom: 24px; }
+[data-theme="dark"] .divider { background: var(--card-border); }
+[data-theme="dark"] .modal-container-user-details,
+[data-theme="dark"] .modal-container-user-edit { background: var(--modal-bg) !important; }
+[data-theme="dark"] .modal-header-simple { border-color: var(--card-border) !important; }
+[data-theme="dark"] .modal-header-simple h3 { color: var(--text-primary) !important; }
+[data-theme="dark"] .modal-footer-details { background: var(--card-bg) !important; border-color: var(--card-border) !important; }
+[data-theme="dark"] .modal-body { background: var(--modal-bg); }
+[data-theme="dark"] .form-group label { color: var(--text-secondary) !important; }
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select { background: var(--input-bg) !important; border-color: var(--input-border) !important; color: var(--text-primary) !important; }
+[data-theme="dark"] .btn-text { background: var(--card-bg) !important; border-color: var(--input-border) !important; color: var(--text-primary) !important; }
+[data-theme="dark"] .info-box label { color: var(--text-muted) !important; }
+[data-theme="dark"] .info-box strong { color: var(--text-primary) !important; }
+[data-theme="dark"] .user-name-large { color: var(--text-primary) !important; }
+[data-theme="dark"] .user-cpf-large { color: var(--text-secondary) !important; }
 
 /* --- GRID DE INFORMAÇÕES (DETALHES) --- */
 .user-info-grid {

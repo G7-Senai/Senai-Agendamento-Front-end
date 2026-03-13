@@ -69,7 +69,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
   const [unitsError, setUnitsError] = useState('');
   const [currentUserInfo, setCurrentUserInfo] = useState(null);
   const [units, setUnits] = useState([]);
-  const [permissionDenied, setPermissionDenied] = useState(false);
+  const [, setPermissionDenied] = useState(false);
 
   useEffect(() => {
     const userInfo = getCurrentUserInfo();

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom'; // Adicionei useNavigate
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext'; // Importamos o nosso Guarda-Costas aqui!
 import './Sidebar.css';
 import logoBranco from '../assets/senai-logo-branco.png';
 
@@ -7,6 +8,7 @@ const MENUS = {
   superadmin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
     { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
+    { label: 'Administradores', path: '/administradores', icon: 'fa-user-shield' },
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
     { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
     { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
@@ -18,7 +20,7 @@ const MENUS = {
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
     { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
-    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' }, // Ajustei icone
+    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
     { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
     { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
@@ -30,23 +32,30 @@ const MENUS = {
   aluno: [
     { label: 'Início', path: '/dashboard', icon: 'fa-house' },
     { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
+  ],
+  user: [ // Adicionado por segurança caso o back-end retorne "USER" em vez de "ALUNO"
+    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
+    { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
   ]
 };
 
 export function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate(); // Hook para navegação
+  const navigate = useNavigate();
   
-  const userRole = localStorage.getItem('userRole') || 'aluno'; 
-  const currentMenu = MENUS[userRole] || MENUS.aluno;
+  // 1. Aqui pegamos o usuário real validado pela API
+  const { user, logout } = useAuth(); 
+
+  // 2. Normalizamos a role (garante que "SUPERADMIN" vire "superadmin" para achar no objeto MENUS)
+  const roleKey = user?.role?.toLowerCase() || 'aluno'; 
+  const currentMenu = MENUS[roleKey] || MENUS.aluno;
   
   const isActive = (path) => location.pathname === path ? 'nav-item active' : 'nav-item';
 
-  // Função de Sair
+  // 3. A função de Sair agora usa o AuthContext para limpar tudo com segurança
   const handleLogout = () => {
-    localStorage.removeItem('userRole'); // Limpa o login
-    localStorage.removeItem('accessToken');
-    navigate('/login'); // Manda para tela de login
+    logout(); 
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -62,7 +71,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* MENU PRINCIPAL (Rola se tiver muitos itens) */}
+      {/* MENU PRINCIPAL */}
       <nav className="sidebar-nav">
         {currentMenu.map((item, index) => (
           <Link to={item.path} className={isActive(item.path)} key={index}>
@@ -80,7 +89,6 @@ export function Sidebar() {
       {/* SEÇÃO INFERIOR FIXA */}
       <div className="sidebar-bottom-section">
           
-          {/* Link Separado: Minhas Reservas */}
           <div className="separator-line"></div>
           
           <Link to="/minhas-reservas" className={isActive('/minhas-reservas')}>
@@ -91,21 +99,22 @@ export function Sidebar() {
             <span className="menu-badge" style={{backgroundColor: '#EF4910'}}>2</span>
           </Link>
 
-          {/* Rodapé do Usuário + Botão Sair */}
+          {/* Rodapé do Usuário */}
           <div className="sidebar-footer">
-              
               <div className="user-info-row">
                 <div className="avatar-circle">
-                    {userRole.substring(0, 2).toUpperCase()}
+                    {/* Pega as duas primeiras letras da Role ou do Nome se tiver */}
+                    {roleKey.substring(0, 2).toUpperCase()}
                 </div>
                 <div className="user-details">
-                    <strong className="user-name">Carlos Silva</strong>
-                    <span className="user-email">{userRole}@senai.br</span>
+                    {/* Se a API devolver o nome, ele aparece aqui. Se não, fica "Usuário" */}
+                    <strong className="user-name">{user?.nome || 'Usuário'}</strong>
+                    <span className="user-email">{user?.email || `${roleKey}@senai.br`}</span>
                     <span className="user-unit">SENAI Campinas</span>
                 </div>
               </div>
 
-              {/* Botão SAIR */}
+              {/* Botão SAIR atualizado */}
               <button onClick={handleLogout} className="logout-btn">
                   <i className="fa-solid fa-arrow-right-from-bracket"></i>
                   Sair
