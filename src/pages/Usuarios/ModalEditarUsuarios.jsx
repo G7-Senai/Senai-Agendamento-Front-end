@@ -19,7 +19,7 @@ const getCurrentUserInfo = () => {
     const payload = JSON.parse(atob(token.split('.')[1]));
     return {
       role: payload.role || null,
-      main_unit_id: payload.main_unit_id || null,
+      main_unit_id: payload.unit_id || payload.main_unit_id || null,
     };
   } catch {
     return null;
@@ -81,56 +81,33 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
     if (isOpen && currentUserInfo) {
       const fetchUnits = async () => {
         try {
-          // Se for SUPERADMIN, carrega todas as unidades
-          // Se for ADMIN, carrega apenas a unidade do admin
-          const params = new URLSearchParams({
-            limit: '100',
-            status: 'ATIVO',
-          });
-
-          let url = `/api/unidades?${params.toString()}`;
-          
-          if (currentUserInfo?.role === 'ADMIN' && currentUserInfo?.main_unit_id) {
-            url = `/api/unidades?${params.toString()}`;
+          // ADMIN: usa sua própria unidade (não tem acesso a GET /api/unidades)
+          if (currentUserInfo.role === 'ADMIN' && currentUserInfo.main_unit_id) {
+            setUnits([{ id: currentUserInfo.main_unit_id, name: 'Sua unidade' }]);
+            return;
           }
 
-          console.log('Fetching units from:', url);
-          console.log('Current user info:', currentUserInfo);
-
-          const response = await fetch(url, {
+          // SUPERADMIN: carrega todas as unidades
+          const params = new URLSearchParams({ limit: '100', status: 'ATIVO' });
+          const response = await fetch(`/api/unidades?${params.toString()}`, {
             headers: {
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
           });
 
-          console.log('Units response status:', response.status);
-
           if (response.ok) {
             const data = await response.json();
-            console.log('Units data received:', data);
-            
-            // Se retornar um único objeto, envolver em array
-            if (data.data && !Array.isArray(data.data)) {
-              setUnits([data.data]);
-            } else if (data.data && Array.isArray(data.data)) {
+            if (data.data && Array.isArray(data.data)) {
               setUnits(data.data);
             } else if (Array.isArray(data)) {
               setUnits(data);
-            } else if (data.id) {
-              // Se for um objeto com id, é uma unidade única
-              setUnits([data]);
             } else {
-              console.warn('Unexpected data format:', data);
               setUnits([]);
             }
           } else {
-            console.error('Erro ao carregar unidades, status:', response.status);
-            const errorData = await response.json().catch(() => ({}));
-            console.error('Error data:', errorData);
             setUnitsError('Falha ao carregar unidades. Verifique suas permissões.');
           }
         } catch (error) {
-          console.error('Erro ao carregar unidades:', error);
           setUnitsError('Erro ao carregar unidades: ' + error.message);
         }
       };
