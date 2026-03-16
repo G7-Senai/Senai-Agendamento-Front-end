@@ -64,7 +64,7 @@ export interface Admin {
   birthdate?: string;
   status: 'ATIVO' | 'INATIVO';
   main_unit?: MainUnit;
-  memberships?: AdminMembership[];
+  user_memberships?: AdminMembership[];
 }
 
 export interface AdminFormData {

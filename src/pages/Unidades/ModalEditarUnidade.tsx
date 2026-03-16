@@ -29,7 +29,7 @@ export function ModalEditarUnidade({ isOpen, onClose, unidade, onSave, onDelete,
         });
         if (!response.ok) throw new Error('Falha ao carregar administradores.');
         const result = await response.json();
-        const allAdmins: Admin[] = result.data ?? [];
+        const allAdmins: Admin[] = Array.isArray(result) ? result : (result.data ?? []);
         setAdmins(allAdmins.filter((a) => a.status === 'ATIVO'));
       } catch {
         setAdmins([]);

@@ -46,7 +46,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
 
   useEffect(() => {
     if (isOpen && admin) {
-      const membershipUnitIds = admin.memberships?.map((m) => m.unit_id) ?? [];
+      const membershipUnitIds = admin.user_memberships?.map((m) => m.unit_id) ?? [];
       const initialUnitIds = membershipUnitIds.length > 0
         ? membershipUnitIds
         : admin.main_unit ? [admin.main_unit.id] : [];
