@@ -24,7 +24,7 @@ const getCurrentUserInfo = () => {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
 
-    const payload = JSON.parse(atob(token.split('.')[1]));
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0))));
     return {
       role: payload.role || null,
       main_unit_id: payload.main_unit_id || null,
@@ -39,7 +39,7 @@ const getCurrentUserRole = () => {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
 
-    const payload = JSON.parse(atob(token.split('.')[1]));
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0))));
     return payload.role || null;
   } catch {
     return null;

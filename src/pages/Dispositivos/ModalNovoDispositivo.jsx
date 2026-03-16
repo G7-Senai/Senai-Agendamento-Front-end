@@ -47,7 +47,7 @@ export function ModalNovoDispositivo({ isOpen, onClose, dispositivo }) {
             </div>
 
             <div className="form-group full">
-                <label>Sala Vinculada *</label>
+                <label>Sala Vinculada (opcional)</label>
                 <select defaultValue={dados.sala}>
                     <option value="">Selecione uma sala</option>
                     <option>Laboratório de Automação Industrial</option>
