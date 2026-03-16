@@ -171,7 +171,7 @@ export function Administradores(): React.JSX.Element {
                       </div>
                     </td>
                     <td className="text-muted">{admin.email}</td>
-                    <td className="text-muted">{admin.main_unit?.name ?? admin.main_unit?.nome ?? '-'}</td>
+                    <td className="text-muted">{admin.memberships && admin.memberships.length > 0 ? admin.memberships.map((m) => m.unit?.name ?? m.unit?.nome).filter(Boolean).join(', ') : (admin.main_unit?.name ?? admin.main_unit?.nome ?? '-')}</td>
                     <td><span className="badge badge-admin">ADMIN</span></td>
                     <td><span className={`badge ${getStatusClass(admin.status)}`}>{STATUS_LABELS[admin.status] ?? admin.status}</span></td>
                     <td className="actions-cell">
