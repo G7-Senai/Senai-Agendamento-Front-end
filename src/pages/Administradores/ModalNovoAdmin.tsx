@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from 'react';
+import type { Unit } from '../../types';
+import './ModalNovoAdmin.css';
+
+interface AdminCreateFormData {
+  name: string;
+  email: string;
+  identifier: string;
+  password: string;
+  main_unit_id: string;
+  birthdate: string;
+}
+
+interface ValidationErrors {
+  [key: string]: string;
+}
+
+interface ModalNovoAdminProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+const formatCPF = (value: string): string => {
+  const numbers = value.replace(/\D/g, '');
+  if (numbers.length > 11) return numbers.slice(0, 11);
+  if (numbers.length <= 3) return numbers;
+  if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+  if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+  return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9)}`;
+};
+
+export function ModalNovoAdmin({ isOpen, onClose, onSuccess }: ModalNovoAdminProps): React.JSX.Element | null {
+  const [formData, setFormData] = useState<AdminCreateFormData>({
+    name: '', email: '', identifier: '', password: '', main_unit_id: '', birthdate: '',
+  });
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [loadingUnits, setLoadingUnits] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+
+  const token = localStorage.getItem('accessToken');
+
+  useEffect(() => {
+    if (isOpen) {
+      resetForm();
+      fetchUnits();
+    }
+  }, [isOpen]);
+
+  const resetForm = (): void => {
+    setFormData({ name: '', email: '', identifier: '', password: '', main_unit_id: '', birthdate: '' });
+    setError('');
+    setValidationErrors({});
+  };
+
+  const fetchUnits = async (): Promise<void> => {
+    setLoadingUnits(true);
+    try {
+      const response = await fetch('/api/units?limit=100', {
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (!response.ok) throw new Error('Erro ao buscar unidades');
+      const result = await response.json();
+      setUnits(result.data ?? result ?? []);
+    } catch (err) {
+      setError('Não foi possível carregar as unidades.');
+    } finally {
+      setLoadingUnits(false);
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void => {
+    const { name, value } = e.target;
+    const processedValue = name === 'identifier' ? formatCPF(value) : value;
+    setFormData((prev) => ({ ...prev, [name]: processedValue }));
+    if (validationErrors[name]) {
+      setValidationErrors((prev) => { const n = { ...prev }; delete n[name]; return n; });
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const errors: ValidationErrors = {};
+    if (!formData.name.trim()) errors.name = 'Nome é obrigatório';
+    if (!formData.email.trim()) errors.email = 'Email é obrigatório';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Email inválido';
+    if (!formData.identifier.trim()) errors.identifier = 'CPF é obrigatório';
+    if (!formData.password) errors.password = 'Senha é obrigatória';
+    else if (formData.password.length < 8) errors.password = 'Senha deve ter no mínimo 8 caracteres';
+    if (!formData.main_unit_id) errors.main_unit_id = 'Selecione uma unidade';
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
+    e.preventDefault();
+    if (!validateForm()) return;
+    setLoading(true);
+    setError('');
+    try {
+      const payload: Record<string, unknown> = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        identifier: formData.identifier.trim(),
+        password: formData.password,
+        main_unit_id: formData.main_unit_id,
+      };
+      if (formData.birthdate) payload.birthdate = new Date(formData.birthdate).toISOString();
+
+      const response = await fetch('/api/admins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 409) throw new Error('Email ou CPF já cadastrado no sistema.');
+        if (response.status === 403) throw new Error('Acesso negado. Você não tem permissão para criar administradores.');
+        throw new Error((errorData as { message?: string }).message ?? 'Erro ao criar administrador.');
+      }
+
+      onSuccess?.();
+      onClose();
+    } catch (err) {
+      setError((err as Error).message ?? 'Erro inesperado ao criar administrador.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay">
+      <div className="modal-container">
+        <div className="modal-header">
+          <div><h2>Novo Administrador</h2><p>Preencha os dados para criar um novo admin</p></div>
+          <button className="close-btn" onClick={onClose} disabled={loading}>
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="modal-body">
+            {error && <div className="alert alert-error"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
+
+            <h3 className="section-title">Informações Pessoais</h3>
+
+            <div className="form-group full-width">
+              <label>Nome Completo *</label>
+              <input type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder="Ex: Maria Oliveira" className={validationErrors.name ? 'input-error' : ''} disabled={loading} />
+              {validationErrors.name && <span className="error-text">{validationErrors.name}</span>}
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="admin@senai.br" className={validationErrors.email ? 'input-error' : ''} disabled={loading} />
+                {validationErrors.email && <span className="error-text">{validationErrors.email}</span>}
+              </div>
+              <div className="form-group">
+                <label>CPF *</label>
+                <input type="text" name="identifier" value={formData.identifier} onChange={handleInputChange} placeholder="000.000.000-00" className={validationErrors.identifier ? 'input-error' : ''} disabled={loading} />
+                {validationErrors.identifier && <span className="error-text">{validationErrors.identifier}</span>}
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Senha *</label>
+                <input type="password" name="password" value={formData.password} onChange={handleInputChange} placeholder="Mínimo 8 caracteres" className={validationErrors.password ? 'input-error' : ''} disabled={loading} />
+                {validationErrors.password && <span className="error-text">{validationErrors.password}</span>}
+              </div>
+              <div className="form-group">
+                <label>Data de Nascimento</label>
+                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} disabled={loading} />
+              </div>
+            </div>
+
+            <h3 className="section-title" style={{ marginTop: '24px' }}>Unidade Principal</h3>
+            <div className="form-group full-width">
+              <label>Selecione a Unidade *</label>
+              {loadingUnits ? (
+                <div className="loading-units">Carregando unidades...</div>
+              ) : (
+                <select name="main_unit_id" value={formData.main_unit_id} onChange={handleInputChange} className={validationErrors.main_unit_id ? 'input-error' : ''} disabled={loading}>
+                  <option value="">Selecione uma unidade</option>
+                  {units.map((unit) => (
+                    <option key={unit.id} value={unit.id}>{unit.nome ?? unit.name}</option>
+                  ))}
+                </select>
+              )}
+              {validationErrors.main_unit_id && <span className="error-text">{validationErrors.main_unit_id}</span>}
+            </div>
+          </div>
+
+          <div className="modal-footer">
+            <button type="button" className="btn-cancel" onClick={onClose} disabled={loading}>Cancelar</button>
+            <button type="submit" className="btn-confirm" disabled={loading || loadingUnits}>
+              {loading ? 'Criando...' : 'Criar Administrador'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
