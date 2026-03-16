@@ -10,16 +10,22 @@ const ROLE_OPTIONS = [
   { value: 'TEMPORARY', label: 'Convidado' },
 ];
 
-// Função para obter o role e main_unit_id do usuário logado a partir do token JWT
+// Função para obter o role e unit ids do usuário logado a partir do token JWT
 const getCurrentUserInfo = () => {
   try {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
-    
-    const payload = JSON.parse(atob(token.split('.')[1]));
+
+    const base64 = token.split('.')[1];
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    const adminUnitIds = payload.adminUnitIds || [];
+    const adminUnits = payload.adminUnits || [];
     return {
       role: payload.role || null,
-      main_unit_id: payload.unit_id || payload.main_unit_id || null,
+      main_unit_id: payload.unit_id || adminUnitIds[0] || null,
+      adminUnitIds,
+      adminUnits,
     };
   } catch {
     return null;
@@ -41,8 +47,9 @@ const canEditUser = (targetUser, currentUserInfo) => {
     if (targetUser?.role === 'ADMIN' || targetUser?.role === 'SUPERADMIN') {
       return false;
     }
-    // ADMIN só pode editar usuários da mesma unidade
-    if (targetUser?.main_unit_id === currentUserInfo.main_unit_id) {
+    // ADMIN só pode editar usuários das suas unidades
+    const adminIds = currentUserInfo.adminUnitIds || [];
+    if (adminIds.includes(targetUser?.main_unit_id) || targetUser?.main_unit_id === currentUserInfo.main_unit_id) {
       return true;
     }
     return false;
@@ -81,9 +88,16 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
     if (isOpen && currentUserInfo) {
       const fetchUnits = async () => {
         try {
-          // ADMIN: usa sua própria unidade (não tem acesso a GET /api/units)
-          if (currentUserInfo.role === 'ADMIN' && currentUserInfo.main_unit_id) {
-            setUnits([{ id: currentUserInfo.main_unit_id, name: 'Sua unidade' }]);
+          // ADMIN: usa suas unidades do JWT (não tem acesso a GET /api/units)
+          if (currentUserInfo.role === 'ADMIN') {
+            const adminUnits = currentUserInfo.adminUnits || [];
+            if (adminUnits.length > 0) {
+              setUnits(adminUnits);
+              setFormData((prev) => ({ ...prev, main_unit_id: prev.main_unit_id || adminUnits[0].id }));
+            } else if (currentUserInfo.main_unit_id) {
+              setUnits([{ id: currentUserInfo.main_unit_id, nome: 'Minha unidade' }]);
+              setFormData((prev) => ({ ...prev, main_unit_id: prev.main_unit_id || currentUserInfo.main_unit_id }));
+            }
             return;
           }
 
@@ -138,6 +152,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
       });
     } else {
       setPermissionDenied(false);
+      const defaultUnitId = currentUserInfo?.adminUnitIds?.[0] || currentUserInfo?.main_unit_id || '';
       setFormData({
         name: '',
         email: '',
@@ -146,7 +161,7 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
         status: 'ATIVO',
         birthdate: '',
         password: '',
-        main_unit_id: '',
+        main_unit_id: defaultUnitId,
       });
     }
     setErrorMessage('');

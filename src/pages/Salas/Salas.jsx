@@ -41,6 +41,12 @@ export function Salas() {
     try {
       const params = new URLSearchParams({ page, limit });
       if (statusFilter) params.append('status', statusFilter);
+      // Filtrar por unidades do admin (trailing comma força o split no query builder)
+      if (user?.adminUnitIds?.length) {
+        params.append('unit_ids', user.adminUnitIds.join(',') + ',');
+      } else if (user?.unit_id) {
+        params.append('unit_ids', user.unit_id + ',');
+      }
 
       const res = await fetch(`/api/spaces/all?${params.toString()}`, {
         headers: authHeader(),

@@ -14,7 +14,10 @@ export const authService = {
 
     const data = await response.json();
 
-    const payload = JSON.parse(atob(data.accessToken.split('.')[1]));
+    // Decodifica JWT com suporte a UTF-8 (acentos em nomes de unidades)
+    const base64 = data.accessToken.split('.')[1];
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
 
     const roleMap = {
       'SUPERADMIN': 'superadmin',
@@ -26,13 +29,18 @@ export const authService = {
 
     const role = roleMap[payload.role] || 'aluno';
 
+    const adminUnitIds = payload.adminUnitIds || [];
+    const adminUnits = payload.adminUnits || [];
+
     return {
       token: data.accessToken,
       role: role,
       nome: payload.name,
       email: payload.email,
       id: payload.id,
-      unit_id: payload.unit_id || null
+      unit_id: payload.unit_id || adminUnitIds[0] || null,
+      adminUnitIds,
+      adminUnits,
     };
   }
 };
