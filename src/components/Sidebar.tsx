@@ -13,9 +13,10 @@ const MENUS: Record<string, MenuItem[]> = {
     { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
     { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
     { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
-    { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
+    { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
     { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
   ],
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
@@ -25,6 +26,7 @@ const MENUS: Record<string, MenuItem[]> = {
     { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
     { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
   ],
   diretor: [
     { label: 'Visão Geral', path: '/dashboard', icon: 'fa-chart-pie' },
