@@ -108,7 +108,7 @@ export const Aprovacoes: React.FC = () => {
         params.set('unit_id', selectedUnitId);
       }
 
-      const res = await fetch(`/api/space-bookings?${params.toString()}`, {
+      const res = await fetch(`/api/space-bookings/all?${params.toString()}`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

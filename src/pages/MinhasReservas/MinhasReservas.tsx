@@ -204,7 +204,7 @@ export function MinhasReservas(): React.JSX.Element {
     setIsLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/space-bookings/me', {
+      const res = await fetch('/api/space-bookings/all', {
         cache: 'no-store',
         headers: { Authorization: `Bearer ${getToken()}` },
       });
