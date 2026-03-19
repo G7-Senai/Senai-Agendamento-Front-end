@@ -16,7 +16,7 @@ const MENUS: Record<string, MenuItem[]> = {
     { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
     { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
-    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
+    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check' },
   ],
   admin: [
     { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
@@ -26,18 +26,16 @@ const MENUS: Record<string, MenuItem[]> = {
     { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
     { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
     { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
-    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
+    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check' },
   ],
   diretor: [
     { label: 'Visão Geral', path: '/dashboard', icon: 'fa-chart-pie' },
     { label: 'Minhas Salas', path: '/salas', icon: 'fa-door-open' },
   ],
   aluno: [
-    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
     { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
   ],
   user: [
-    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
     { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
   ],
 };
@@ -60,14 +58,14 @@ export function Sidebar(): React.JSX.Element {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-header">
+      <Link to="/perfil" className="sidebar-header" style={{ textDecoration: 'none' }}>
         <img src={logoBranco} alt="SENAI" className="header-logo-img" />
         <div className="header-separator"></div>
         <div className="header-text">
           <span>Reserva de</span>
           <span>Espaços</span>
         </div>
-      </div>
+      </Link>
 
       <nav className="sidebar-nav">
         {currentMenu.map((item, index) => (
@@ -84,7 +82,7 @@ export function Sidebar(): React.JSX.Element {
       <div className="sidebar-bottom-section">
         <div className="separator-line"></div>
 
-        <Link to="/minhas-reservas" className={isActive('/minhas-reservas')}>
+        <Link to="/perfil" className={isActive('/perfil')}>
           <div className="nav-item-left">
             <i className="fa-regular fa-calendar-check" style={{ width: '20px', textAlign: 'center' }}></i>
             Minhas Reservas
@@ -92,9 +90,10 @@ export function Sidebar(): React.JSX.Element {
           <span className="menu-badge" style={{ backgroundColor: '#EF4910' }}>2</span>
         </Link>
 
+        {/* Avatar clicável → /perfil */}
         <div className="sidebar-footer">
-          <div className="user-info-row">
-            <div className="avatar-circle">
+          <Link to="/perfil" className="user-info-row" style={{ textDecoration: 'none' }}>
+            <div className="avatar-circle" title="Ver perfil">
               {roleKey.substring(0, 2).toUpperCase()}
             </div>
             <div className="user-details">
@@ -102,7 +101,7 @@ export function Sidebar(): React.JSX.Element {
               <span className="user-email">{user?.email ?? `${roleKey}@senai.br`}</span>
               <span className="user-unit">SENAI Campinas</span>
             </div>
-          </div>
+          </Link>
 
           <button onClick={handleLogout} className="logout-btn">
             <i className="fa-solid fa-arrow-right-from-bracket"></i>
