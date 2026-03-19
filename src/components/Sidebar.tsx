@@ -1,53 +1,104 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import './Sidebar.css';
 import logoBranco from '../assets/senai-logo-branco.png';
 import type { MenuItem, UserRole } from '../types';
 
-const MENUS: Record<string, MenuItem[]> = {
-  superadmin: [
-    { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
-    { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
-    { label: 'Administradores', path: '/administradores', icon: 'fa-user-shield' },
-    { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
-    { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
-    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
-    { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
-    { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
-    { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
-    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
-  ],
-  admin: [
-    { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
-    { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
-    { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
-    { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
-    { label: 'Reservas', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: 3 },
-    { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
-    { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
-    { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check'},
-  ],
-  diretor: [
-    { label: 'Visão Geral', path: '/dashboard', icon: 'fa-chart-pie' },
-    { label: 'Minhas Salas', path: '/salas', icon: 'fa-door-open' },
-  ],
-  aluno: [
-    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
-    { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
-  ],
-  user: [
-    { label: 'Início', path: '/dashboard', icon: 'fa-house' },
-    { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
-  ],
-};
-
 export function Sidebar(): React.JSX.Element {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const [approvalsCount, setApprovalsCount] = useState<number>(0);
 
   const roleKey: UserRole = (user?.role?.toLowerCase() as UserRole) ?? 'aluno';
+  const token = localStorage.getItem('accessToken');
+
+  // Buscar número de aprovações pendentes
+  useEffect(() => {
+    const fetchApprovalsCount = async (): Promise<void> => {
+      try {
+        if (!token || (roleKey !== 'admin' && roleKey !== 'superadmin')) {
+          setApprovalsCount(0);
+          return;
+        }
+
+        const params = new URLSearchParams({ status: 'PENDENTE' });
+        
+        // Se for ADMIN, filtrar pela unidade
+        if (roleKey === 'admin') {
+          try {
+            const jwtPayload = JSON.parse(
+              new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), (c) => c.charCodeAt(0)))
+            ) as { main_unit_id?: string };
+            if (jwtPayload.main_unit_id) {
+              params.set('unit_id', jwtPayload.main_unit_id);
+            }
+          } catch {
+            // Ignore JWT parsing errors
+          }
+        }
+
+        const response = await fetch(`/api/space-bookings?${params.toString()}`, {
+          cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const bookings = Array.isArray(data) ? data : data.data ?? [];
+          setApprovalsCount(bookings.length);
+        }
+      } catch (error) {
+        console.error('Erro ao buscar contagem de aprovações:', error);
+      }
+    };
+
+    fetchApprovalsCount();
+
+    // Recarregar a cada 30 segundos
+    const interval = setInterval(fetchApprovalsCount, 30000);
+    return () => clearInterval(interval);
+  }, [token, roleKey]);
+
+  const MENUS: Record<string, MenuItem[]> = {
+    superadmin: [
+      { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
+      { label: 'Unidades', path: '/unidades', icon: 'fa-building' },
+      { label: 'Administradores', path: '/administradores', icon: 'fa-user-shield' },
+      { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
+      { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
+      { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
+      { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: approvalsCount || undefined },
+      { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
+      { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+      { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check' },
+    ],
+    admin: [
+      { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
+      { label: 'Usuários', path: '/usuarios', icon: 'fa-users' },
+      { label: 'Salas', path: '/salas', icon: 'fa-door-open' },
+      { label: 'Dispositivos', path: '/dispositivos', icon: 'fa-mobile-screen' },
+      { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: approvalsCount || undefined },
+      { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
+      { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
+    ],
+    diretor: [
+      { label: 'Visão Geral', path: '/dashboard', icon: 'fa-chart-pie' },
+      { label: 'Minhas Salas', path: '/salas', icon: 'fa-door-open' },
+    ],
+    aluno: [
+      { label: 'Início', path: '/dashboard', icon: 'fa-house' },
+      { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
+    ],
+    user: [
+      { label: 'Início', path: '/dashboard', icon: 'fa-house' },
+      { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
+    ],
+  };
+
   const currentMenu: MenuItem[] = MENUS[roleKey] ?? MENUS.aluno;
 
   const isActive = (path: string): string =>
@@ -89,7 +140,6 @@ export function Sidebar(): React.JSX.Element {
             <i className="fa-regular fa-calendar-check" style={{ width: '20px', textAlign: 'center' }}></i>
             Minhas Reservas
           </div>
-          <span className="menu-badge" style={{ backgroundColor: '#EF4910' }}>2</span>
         </Link>
 
         <div className="sidebar-footer">
