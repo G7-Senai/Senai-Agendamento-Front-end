@@ -411,14 +411,6 @@ export const Aprovacoes: React.FC = () => {
             </div>
           </div>
 
-          {/* Erro de carregamento */}
-          {errorMsg && (
-            <div className="error-banner">
-              <i className="fa-solid fa-circle-exclamation" style={{ marginRight: 8 }} />
-              {errorMsg}
-            </div>
-          )}
-
           {/* Lista */}
           {isLoading ? (
             <div className="empty-state">Carregando reservas...</div>
