@@ -101,7 +101,7 @@ export const Aprovacoes: React.FC = () => {
   const fetchApprovals = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     try {
-      const params = new URLSearchParams({ status: selectedStatus });
+      const params = new URLSearchParams();
 
       // O backend NÃO aceita unit_id como query param (não está no DTO).
       // Para SUPERADMIN filtrar por unidade, buscamos os space_ids da unidade
@@ -126,7 +126,8 @@ export const Aprovacoes: React.FC = () => {
         }
       }
 
-      const res = await fetch(`/api/space-bookings/all?${params.toString()}`, {
+      const qs = params.toString();
+      const res = await fetch(`/api/space-bookings/all${qs ? `?${qs}` : ''}`, {
         cache: 'no-store',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -172,7 +173,7 @@ export const Aprovacoes: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, isSuperAdmin, selectedUnitId, selectedStatus]);
+  }, [token, isSuperAdmin, selectedUnitId]);
 
   useEffect(() => {
     setErrorMsg('');
@@ -183,6 +184,7 @@ export const Aprovacoes: React.FC = () => {
 
   const filteredReservas = useMemo(() => {
     return allReservas.filter((r) => {
+      if (selectedStatus && r.status !== selectedStatus) return false;
       if (selectedDate) {
         const fmt = new Date(`${selectedDate}T00:00`).toLocaleDateString('pt-BR');
         if (r.data !== fmt) return false;
@@ -197,7 +199,7 @@ export const Aprovacoes: React.FC = () => {
       }
       return true;
     });
-  }, [allReservas, selectedDate, searchTerm]);
+  }, [allReservas, selectedDate, searchTerm, selectedStatus]);
 
   // ── Pagination ────────────────────────────────────────────────────────────
 
@@ -425,6 +427,7 @@ export const Aprovacoes: React.FC = () => {
                 <option value="PENDENTE">Pendente</option>
                 <option value="APROVADO">Aprovado</option>
                 <option value="NEGADO">Negado</option>
+                <option value="">Todos</option>
               </select>
             </div>
           </div>

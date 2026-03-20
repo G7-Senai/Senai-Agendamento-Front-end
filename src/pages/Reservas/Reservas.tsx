@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Sidebar } from '../../components/Sidebar';
 import './Reservas.css';
 
@@ -27,8 +27,9 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Unidade { id: string; name: string; address: string; }
-interface Sala    { id: string; name: string; capacity: number; unitId: string; }
-interface Slot    { time: string; available: boolean; }
+interface Sala    { id: string; name: string; capacity: number; unit_id: string; unit?: { name: string; address?: string }; }
+interface SlotRaw { start_at: string; end_at: string; available: boolean; }
+interface Slot    { time: string; available: boolean; start_at: string; end_at: string; }
 interface Booking {
   id: string; spaceName: string; unitName: string;
   date: string; slots: string[];
@@ -92,31 +93,57 @@ function EtapaLocal({
   onCapacidade: (v: number) => void;
   onNomes: (u: string, s: string) => void;
 }) {
-  const [unidades, setUnidades] = useState<Unidade[]>([]);
-  const [salas, setSalas]       = useState<Sala[]>([]);
-  const [loadingU, setLoadingU] = useState(true);
-  const [loadingS, setLoadingS] = useState(false);
-  const [errorU, setErrorU]     = useState('');
-  const [errorS, setErrorS]     = useState('');
+  const [allSalas, setAllSalas]   = useState<Sala[]>([]);
+  const [unidades, setUnidades]   = useState<Unidade[]>([]);
+  const [loading, setLoading]     = useState(true);
+  const [error, setError]         = useState('');
 
+  // Busca salas e unidades em paralelo. Se /units der 403, extrai unidades das salas.
   useEffect(() => {
-    apiFetch<{ data: Unidade[] }>('/units?limit=100')
-      .then((res) => setUnidades(Array.isArray(res) ? res : res.data ?? []))
-      .catch(() => setErrorU('Erro ao carregar unidades.'))
-      .finally(() => setLoadingU(false));
+    const fetchData = async () => {
+      try {
+        // Busca salas (acessível a todos)
+        const spacesRes = await apiFetch<Sala[] | { data: Sala[] }>('/spaces/all?limit=200');
+        const salas = Array.isArray(spacesRes) ? spacesRes : spacesRes.data ?? [];
+        setAllSalas(salas);
+
+        // Tenta buscar unidades (pode dar 403 para usuário comum)
+        try {
+          const unitsRes = await apiFetch<{ data: Unidade[] } | Unidade[]>('/units?limit=100');
+          const units = Array.isArray(unitsRes) ? unitsRes : unitsRes.data ?? [];
+          setUnidades(units);
+        } catch {
+          // Fallback: extrai unidades únicas das salas
+          const unitMap = new Map<string, Unidade>();
+          let count = 1;
+          for (const s of salas) {
+            if (!unitMap.has(s.unit_id)) {
+              unitMap.set(s.unit_id, {
+                id: s.unit_id,
+                name: s.unit?.name ?? `Unidade ${count}`,
+                address: s.unit?.address ?? '',
+              });
+              count++;
+            }
+          }
+          setUnidades(Array.from(unitMap.values()));
+        }
+      } catch {
+        setError('Erro ao carregar salas.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
 
-  useEffect(() => {
-    if (!unidadeId) { setSalas([]); return; }
-    setLoadingS(true); setErrorS('');
-    const params = new URLSearchParams();
-    params.set('unit_ids', unidadeId + ',');
-    if (capacidadeMin) params.set('minCapacity', String(capacidadeMin));
-    apiFetch<{ data: Sala[] }>(`/spaces/all?${params}`)
-      .then((res) => setSalas(Array.isArray(res) ? res : res.data ?? []))
-      .catch(() => setErrorS('Erro ao carregar salas.'))
-      .finally(() => setLoadingS(false));
-  }, [unidadeId, capacidadeMin]);
+  // Filtrar salas pela unidade selecionada
+  const salasFiltered = allSalas.filter(s => {
+    if (!unidadeId) return false;
+    if (s.unit_id !== unidadeId) return false;
+    if (capacidadeMin && s.capacity < capacidadeMin) return false;
+    return true;
+  });
 
   function handleUnidade(u: Unidade) {
     onUnidade(u.id); onSala(''); onNomes(u.name, '');
@@ -127,29 +154,30 @@ function EtapaLocal({
     onNomes(uNome, s.name);
   }
 
+  if (loading) {
+    return <div className="rv-loading"><i className="fa-solid fa-spinner fa-spin" /> Carregando...</div>;
+  }
+  if (error) {
+    return <div className="rv-error"><i className="fa-solid fa-circle-exclamation" /> {error}</div>;
+  }
+
   return (
     <div className="rv-etapa-local">
       {/* Unidades */}
       <div className="rv-col">
         <h2 className="rv-col-title"><i className="fa-solid fa-building" /> Selecione a Unidade</h2>
-        {loadingU ? (
-          <div className="rv-loading"><i className="fa-solid fa-spinner fa-spin" /> Carregando...</div>
-        ) : errorU ? (
-          <div className="rv-error"><i className="fa-solid fa-circle-exclamation" /> {errorU}</div>
-        ) : (
-          <div className="rv-card-list">
-            {unidades.map(u => (
-              <button key={u.id} className={`rv-card ${unidadeId === u.id ? 'selected' : ''}`} onClick={() => handleUnidade(u)}>
-                <div className="rv-card-icon"><i className="fa-solid fa-building-columns" /></div>
-                <div className="rv-card-info">
-                  <span className="rv-card-label">{u.name}</span>
-                  <span className="rv-card-sub">{u.address}</span>
-                </div>
-                <div className={`rv-radio ${unidadeId === u.id ? 'checked' : ''}`} />
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="rv-card-list">
+          {unidades.map(u => (
+            <button key={u.id} className={`rv-card ${unidadeId === u.id ? 'selected' : ''}`} onClick={() => handleUnidade(u)}>
+              <div className="rv-card-icon"><i className="fa-solid fa-building-columns" /></div>
+              <div className="rv-card-info">
+                <span className="rv-card-label">{u.name}</span>
+                <span className="rv-card-sub">{u.address}</span>
+              </div>
+              <div className={`rv-radio ${unidadeId === u.id ? 'checked' : ''}`} />
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Salas */}
@@ -170,15 +198,11 @@ function EtapaLocal({
         </div>
         {!unidadeId ? (
           <div className="rv-empty">Selecione uma unidade primeiro</div>
-        ) : loadingS ? (
-          <div className="rv-loading"><i className="fa-solid fa-spinner fa-spin" /> Carregando...</div>
-        ) : errorS ? (
-          <div className="rv-error"><i className="fa-solid fa-circle-exclamation" /> {errorS}</div>
-        ) : salas.length === 0 ? (
+        ) : salasFiltered.length === 0 ? (
           <div className="rv-empty">Nenhuma sala encontrada para esses filtros.</div>
         ) : (
           <div className="rv-card-list">
-            {salas.map(s => (
+            {salasFiltered.map(s => (
               <button key={s.id} className={`rv-card ${salaId === s.id ? 'selected' : ''}`} onClick={() => handleSala(s)}>
                 <div className="rv-card-icon"><i className="fa-solid fa-door-open" /></div>
                 <div className="rv-card-info">
@@ -257,11 +281,12 @@ function EtapaData({ dataSelecionada, onData }: { dataSelecionada: Date | null; 
 // ─── Etapa 3: Horários ────────────────────────────────────────────────────────
 
 function EtapaHorarios({
-  spaceId, date, horarios, onToggle, unidadeNome, salaNome,
+  spaceId, date, horarios, onToggle, unidadeNome, salaNome, onSlotsLoaded,
 }: {
   spaceId: string; date: Date | null;
   horarios: string[]; onToggle: (h: string) => void;
   unidadeNome: string; salaNome: string;
+  onSlotsLoaded?: (slots: Slot[]) => void;
 }) {
   const [slots, setSlots]     = useState<Slot[]>([]);
   const [loading, setLoading] = useState(false);
@@ -270,8 +295,15 @@ function EtapaHorarios({
   useEffect(() => {
     if (!spaceId || !date) return;
     setLoading(true); setError('');
-    apiFetch<Slot[]>(`/spaces/${spaceId}/slots?date=${toISODate(date)}`)
-      .then(setSlots)
+    apiFetch<SlotRaw[]>(`/spaces/${spaceId}/slots?date=${toISODate(date)}T12:00:00`)
+      .then((raw) => {
+        const mapped = raw.map((s) => {
+          const startTime = new Date(s.start_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          return { time: startTime, available: s.available, start_at: s.start_at, end_at: s.end_at };
+        });
+        setSlots(mapped);
+        onSlotsLoaded?.(mapped);
+      })
       .catch(() => setError('Erro ao carregar horários disponíveis.'))
       .finally(() => setLoading(false));
   }, [spaceId, date]);
@@ -377,6 +409,7 @@ function TelaConfirmacao({ booking, onNova }: { booking: Booking; onNova: () => 
 // ─── Componente Principal ─────────────────────────────────────────────────────
 
 export function Reservas() {
+  const slotsRef = useRef<Slot[]>([]);
   const [etapa, setEtapa]              = useState<1 | 2 | 3 | 4>(1);
   const [unidadeId, setUnidadeId]      = useState<string | null>(null);
   const [salaId, setSalaId]            = useState<string | null>(null);
@@ -402,21 +435,32 @@ export function Reservas() {
   }
 
   async function confirmar() {
-    if (!salaId || !data) return;
+    if (!salaId || !data || horarios.length === 0) return;
     setSubmitting(true); setErro409(false); setErroMsg('');
     try {
-      const result = await apiFetch<Booking>('/bookings', {
+      // Encontrar start_at/end_at dos slots selecionados (primeiro e último)
+      const selectedSlots = horarios
+        .map(h => slotsRef.current.find(s => s.time === h))
+        .filter(Boolean)
+        .sort((a, b) => a!.start_at.localeCompare(b!.start_at));
+
+      const firstSlot = selectedSlots[0]!;
+      const lastSlot = selectedSlots[selectedSlots.length - 1]!;
+
+      const result = await apiFetch<Booking>('/space-bookings/create', {
         method: 'POST',
         body: JSON.stringify({
-          spaceId: salaId,
-          date:    toISODate(data),
-          slots:   [...horarios].sort(),
+          space_id: salaId,
+          start_at: firstSlot.start_at,
+          end_at:   lastSlot.end_at,
         }),
       });
       setBooking({
         ...result,
         spaceName: salaNome,
         unitName:  unidadeNome,
+        date: toISODate(data),
+        slots: horarios.sort(),
       });
       setEtapa(4);
     } catch (err: any) {
@@ -484,6 +528,7 @@ export function Reservas() {
                 spaceId={salaId ?? ''} date={data}
                 horarios={horarios} onToggle={toggleHorario}
                 unidadeNome={unidadeNome} salaNome={salaNome}
+                onSlotsLoaded={(s) => { slotsRef.current = s; }}
               />
             )}
             {etapa === 4 && booking && (

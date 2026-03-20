@@ -37,7 +37,7 @@
 .cartao-footer { display: flex; gap: 12px; }
 button { cursor: pointer; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.2s; font-size: 14px; }
 
-.btn-approve { background-color: var(--green-status); color: white; }
+.btn-approve { background-color: var(--green-status, #059669); color: white; }
 .btn-approve:hover { filter: brightness(0.9); }
 
 .btn-reject { background-color: white; border: 1px solid var(--danger); color: var(--danger); }

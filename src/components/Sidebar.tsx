@@ -23,23 +23,7 @@ export function Sidebar(): React.JSX.Element {
           return;
         }
 
-        const params = new URLSearchParams({ status: 'PENDENTE' });
-
-        // Se for ADMIN, filtrar pela unidade
-        if (roleKey === 'admin') {
-          try {
-            const jwtPayload = JSON.parse(
-              new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), (c) => c.charCodeAt(0)))
-            ) as { main_unit_id?: string };
-            if (jwtPayload.main_unit_id) {
-              params.set('unit_id', jwtPayload.main_unit_id);
-            }
-          } catch {
-            // Ignore JWT parsing errors
-          }
-        }
-
-        const response = await fetch(`/api/space-bookings/all?${params.toString()}`, {
+        const response = await fetch('/api/space-bookings/all', {
           cache: 'no-store',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -48,8 +32,9 @@ export function Sidebar(): React.JSX.Element {
 
         if (response.ok) {
           const data = await response.json();
-          const bookings = Array.isArray(data) ? data : data.data ?? [];
-          setApprovalsCount(bookings.length);
+          const bookings: any[] = Array.isArray(data) ? data : data.data ?? [];
+          const pendingCount = bookings.filter((b: any) => b.status === 'PENDENTE').length;
+          setApprovalsCount(pendingCount);
         }
       } catch (error) {
         console.error('Erro ao buscar contagem de aprovações:', error);
