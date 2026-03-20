@@ -18,6 +18,8 @@
 /* Badges */
 .badge { font-size: 12px; padding: 2px 10px; border-radius: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .status-pendente { background-color: #FFF8E1; color: #F59E0B; }
+.status-aprovado { background-color: #ECFDF5; color: #059669; }
+.status-negado { background-color: #FEF2F2; color: #DC2626; }
 .conflito { background-color: #FEF2F2; color: var(--danger); }
 
 /* Grid de informações */

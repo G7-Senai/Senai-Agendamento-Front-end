@@ -1,0 +1,239 @@
+/* ─── Layout ─────────────────────────────────────────────────────────────── */
+.rv-layout { display: flex; height: 100vh; background: var(--bg-page); }
+.rv-main   { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; background: var(--bg-page); }
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+.rv-header {
+  background: var(--bg-sidebar);
+  color: #fff; border-radius: 14px; padding: 1.25rem 1.75rem;
+}
+.rv-title    { font-size: 1.4rem; font-weight: 700; margin: 0; color: #fff !important; }
+.rv-subtitle { font-size: 0.85rem; margin: 0.2rem 0 0; opacity: 0.85; color: #fff !important; }
+
+/* ─── Card Container ─────────────────────────────────────────────────────── */
+.rv-card-container {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 2rem;
+  box-shadow: var(--card-shadow);
+  display: flex; flex-direction: column; gap: 1.75rem;
+}
+
+/* ─── Stepper ────────────────────────────────────────────────────────────── */
+.rv-stepper      { display: flex; align-items: center; justify-content: center; }
+.rv-stepper-item { display: flex; align-items: center; gap: 0.5rem; }
+.rv-step-circle  {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--toggle-bg); color: var(--text-muted);
+  font-weight: 700; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.3s, color 0.3s; flex-shrink: 0;
+  border: 1px solid var(--card-border);
+}
+.rv-step-circle.active { background: var(--senai-blue); color: #fff; border-color: var(--senai-blue); }
+.rv-step-circle.done   { background: #22c55e; color: #fff; border-color: #22c55e; }
+.rv-step-label         { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+.rv-step-label.active  { color: var(--senai-blue); font-weight: 700; }
+.rv-step-line          { width: 80px; height: 2px; background: var(--card-border); margin: 0 0.5rem; transition: background 0.3s; }
+.rv-step-line.done     { background: #22c55e; }
+
+/* ─── Feedback ───────────────────────────────────────────────────────────── */
+.rv-loading { color: var(--text-secondary); font-size: 0.88rem; padding: 1.5rem; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.rv-error   { color: #dc2626; font-size: 0.88rem; padding: 1rem; background: #fef2f2; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; }
+.rv-empty   { color: var(--text-muted); font-size: 0.88rem; padding: 1.5rem; text-align: center; border: 1.5px dashed var(--card-border); border-radius: 10px; }
+
+/* ─── Alert 409 ──────────────────────────────────────────────────────────── */
+.rv-alert-conflict {
+  display: flex; align-items: flex-start; gap: 0.85rem;
+  padding: 1rem 1.25rem; background: #fff7ed;
+  border: 1.5px solid #fed7aa; border-radius: 10px; color: #9a3412;
+}
+.rv-alert-conflict i:first-child { font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+.rv-alert-conflict strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; color: #9a3412 !important; }
+.rv-alert-conflict p      { margin: 0; font-size: 0.83rem; color: #9a3412 !important; }
+.rv-alert-close { margin-left: auto; background: none; border: none; cursor: pointer; color: #9a3412; font-size: 1rem; padding: 0.2rem; }
+
+/* ─── Títulos de coluna ──────────────────────────────────────────────────── */
+.rv-content { min-height: 340px; }
+.rv-col-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.rv-col-title i { color: var(--senai-blue); }
+.rv-col-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+.rv-col-title-row .rv-col-title { margin-bottom: 0; }
+
+/* ─── Filtro capacidade ──────────────────────────────────────────────────── */
+.rv-filtro-capacidade { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-secondary); }
+.rv-filtro-capacidade label { display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; color: var(--text-secondary) !important; }
+.rv-input-cap {
+  width: 80px; padding: 0.3rem 0.5rem;
+  border: 1px solid var(--input-border); border-radius: 6px;
+  font-size: 0.82rem;
+  background: var(--input-bg) !important;
+  color: var(--text-primary) !important;
+}
+.rv-input-cap:focus { outline: none; border-color: var(--input-focus); }
+
+/* ─── Etapa 1 — Local ────────────────────────────────────────────────────── */
+.rv-etapa-local { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.rv-col         { display: flex; flex-direction: column; }
+.rv-card-list   { display: flex; flex-direction: column; gap: 0.65rem; }
+
+.rv-card {
+  display: flex; align-items: center; gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--toggle-bg);
+  cursor: pointer; text-align: left;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.rv-card:hover    { border-color: #93c5fd; background: #eff6ff; }
+.rv-card.selected { border-color: var(--senai-blue); background: #eff6ff; box-shadow: 0 0 0 3px rgba(0,69,142,0.12); }
+
+[data-theme="dark"] .rv-card:hover,
+[data-theme="dark"] .rv-card.selected { background: #1e3a5f; border-color: #4A8FD4; box-shadow: 0 0 0 3px rgba(74,143,212,0.15); }
+
+.rv-card-icon  { width: 36px; height: 36px; border-radius: 8px; background: #dbeafe; color: var(--senai-blue); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+.rv-card-label { font-size: 0.9rem; font-weight: 600; color: var(--text-primary) !important; }
+.rv-card-sub   { font-size: 0.78rem; color: var(--text-secondary) !important; }
+.rv-card-info  { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
+
+.rv-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--input-border); flex-shrink: 0; transition: border-color 0.2s, background 0.2s; position: relative; }
+.rv-radio.checked { border-color: var(--senai-blue); background: var(--senai-blue); }
+.rv-radio.checked::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #fff; }
+
+/* ─── Etapa 2 — Data ─────────────────────────────────────────────────────── */
+.rv-etapa-data { max-width: 480px; margin: 0 auto; width: 100%; }
+.rv-horarios-sub { margin: -0.5rem 0 0; font-size: 0.85rem; color: var(--text-secondary) !important; }
+
+.rv-calendar    { border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; margin-top: 0.5rem; }
+.rv-cal-header  { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; background: var(--table-header-bg); border-bottom: 1px solid var(--card-border); }
+.rv-cal-month   { font-weight: 700; font-size: 1rem; color: var(--text-primary) !important; }
+.rv-cal-nav     { background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 0.35rem 0.6rem; border-radius: 6px; transition: background 0.2s, color 0.2s; font-size: 0.85rem; }
+.rv-cal-nav:hover { background: var(--card-border); color: var(--senai-blue); }
+
+.rv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; padding: 0.75rem; }
+.rv-cal-dow  { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--text-muted) !important; padding: 0.4rem 0; }
+.rv-cal-day  {
+  aspect-ratio: 1; border: none; background: none; border-radius: 8px;
+  font-size: 0.85rem; color: var(--text-primary) !important;
+  cursor: pointer; transition: background 0.2s, color 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.rv-cal-day:hover:not(:disabled) { background: #eff6ff; color: var(--senai-blue) !important; }
+[data-theme="dark"] .rv-cal-day:hover:not(:disabled) { background: #1e3a5f; color: #4A8FD4 !important; }
+.rv-cal-day.selected { background: var(--senai-blue); color: #fff !important; font-weight: 700; }
+.rv-cal-day.past    { color: var(--text-muted) !important; cursor: not-allowed; }
+.rv-cal-day.weekend { color: var(--text-muted) !important; cursor: not-allowed; }
+
+.rv-data-selecionada {
+  margin-top: 1rem; padding: 0.75rem 1rem;
+  background: #eff6ff; border-radius: 8px;
+  font-size: 0.88rem; color: #1e40af;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+[data-theme="dark"] .rv-data-selecionada { background: #1e3a5f; color: #93c5fd; }
+[data-theme="dark"] .rv-data-selecionada strong { color: #93c5fd !important; }
+
+/* ─── Etapa 3 — Horários ─────────────────────────────────────────────────── */
+.rv-etapa-horarios { display: flex; flex-direction: column; gap: 1rem; }
+.rv-resumo-info    { display: flex; gap: 1.5rem; padding: 0.75rem 1rem; background: var(--table-header-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.85rem; color: var(--text-secondary) !important; flex-wrap: wrap; }
+.rv-resumo-info strong { color: var(--text-primary) !important; }
+
+.rv-legenda  { display: flex; gap: 1.25rem; align-items: center; }
+.rv-leg-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-secondary) !important; }
+.rv-leg-box  { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid transparent; }
+.rv-leg-box.livre       { background: var(--card-bg); border-color: var(--input-border); }
+.rv-leg-box.selecionado { background: var(--senai-blue); border-color: var(--senai-blue); }
+.rv-leg-box.reservado   { background: var(--table-header-bg); border-color: var(--card-border); }
+
+.rv-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 0.6rem; }
+.rv-slot {
+  padding: 0.6rem 0.75rem; border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  gap: 0.3rem; color: var(--text-primary) !important;
+}
+.rv-slot:hover:not(:disabled) { border-color: #93c5fd; background: #eff6ff; }
+[data-theme="dark"] .rv-slot:hover:not(:disabled) { background: #1e3a5f; border-color: #4A8FD4; }
+.rv-slot.selecionado { background: var(--senai-blue) !important; border-color: var(--senai-blue); color: #fff !important; }
+.rv-slot.reservado   { background: var(--table-header-bg) !important; border-color: var(--card-border); color: var(--text-muted) !important; cursor: not-allowed; }
+.rv-slot-check { font-size: 0.7rem; }
+
+.rv-horarios-summary { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+[data-theme="dark"] .rv-horarios-summary { background: #052e16; border-color: #166534; }
+.rv-horarios-summary p { margin: 0; font-size: 0.88rem; color: #166534 !important; }
+[data-theme="dark"] .rv-horarios-summary p { color: #4ade80 !important; }
+.rv-horarios-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.rv-tag     { background: #dcfce7; color: #166534; font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 20px; }
+[data-theme="dark"] .rv-tag { background: #14532d; color: #4ade80; }
+.rv-duracao { color: var(--text-secondary) !important; font-size: 0.8rem !important; }
+
+/* ─── Etapa 4 — Confirmação ──────────────────────────────────────────────── */
+.rv-confirmacao { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding: 1rem 0; text-align: center; }
+.rv-confirm-icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.rv-confirm-icon.aprovado { background: #dcfce7; color: #16a34a; }
+.rv-confirm-icon.pendente { background: #fef9c3; color: #ca8a04; }
+[data-theme="dark"] .rv-confirm-icon.aprovado { background: #052e16; color: #4ade80; }
+[data-theme="dark"] .rv-confirm-icon.pendente { background: #422006; color: #fbbf24; }
+
+.rv-confirm-title { font-size: 1.4rem; font-weight: 700; margin: 0; color: var(--text-primary) !important; }
+.rv-confirm-sub   { font-size: 0.9rem; color: var(--text-secondary) !important; margin: 0; max-width: 480px; }
+
+.rv-pin-box {
+  background: linear-gradient(135deg, var(--senai-blue) 0%, #0066CC 100%);
+  color: #fff; border-radius: 14px; padding: 1.25rem 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 220px;
+}
+.rv-pin-label { font-size: 0.82rem; opacity: 0.85; display: flex; align-items: center; gap: 0.4rem; color: #fff !important; }
+.rv-pin-value { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.2em; color: #fff !important; }
+.rv-pin-hint  { font-size: 0.75rem; opacity: 0.75; color: #fff !important; }
+
+.rv-confirm-details { width: 100%; max-width: 480px; border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; background: var(--card-bg); }
+.rv-confirm-row { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 1.1rem; gap: 1rem; }
+.rv-confirm-row:not(:last-child) { border-bottom: 1px solid var(--table-border); }
+.rv-confirm-key { font-size: 0.82rem; color: var(--text-secondary) !important; font-weight: 500; }
+.rv-confirm-val { font-size: 0.88rem; font-weight: 600; color: var(--text-primary) !important; text-align: right; }
+
+.rv-status-badge { font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 20px; }
+.rv-status-badge.aprovado { background: #dcfce7; color: #166534; }
+.rv-status-badge.pendente { background: #fef9c3; color: #92400e; }
+[data-theme="dark"] .rv-status-badge.aprovado { background: #052e16; color: #4ade80; }
+[data-theme="dark"] .rv-status-badge.pendente { background: #422006; color: #fbbf24; }
+
+.rv-btn-nova {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.7rem 1.5rem;
+  background: linear-gradient(135deg, var(--senai-blue) 0%, #0066CC 100%);
+  color: #fff; border: none; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s; margin-top: 0.5rem;
+}
+.rv-btn-nova:hover { opacity: 0.9; }
+
+/* ─── Navegação ──────────────────────────────────────────────────────────── */
+.rv-nav-btns { display: flex; align-items: center; padding-top: 1rem; border-top: 1px solid var(--card-border); }
+
+.rv-btn-voltar {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--card-border); border-radius: 8px;
+  background: var(--card-bg); color: var(--text-secondary);
+  font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.rv-btn-voltar:hover { background: var(--table-header-bg); border-color: var(--input-border); }
+
+.rv-btn-proximo, .rv-btn-confirmar {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.65rem 1.5rem; border: none; border-radius: 8px;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  transition: opacity 0.2s;
+}
+.rv-btn-proximo  { background: linear-gradient(135deg, var(--senai-blue) 0%, #0066CC 100%); color: #fff; }
+.rv-btn-confirmar { background: #16a34a; color: #fff; }
+.rv-btn-proximo:hover:not(:disabled)  { opacity: 0.9; }
+.rv-btn-confirmar:hover:not(:disabled) { background: #15803d; }
+.rv-btn-proximo:disabled, .rv-btn-confirmar:disabled { opacity: 0.4; cursor: not-allowed; }
