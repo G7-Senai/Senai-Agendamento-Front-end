@@ -74,7 +74,6 @@ export function Sidebar(): React.JSX.Element {
       { label: 'Aprovações', path: '/aprovacoes', icon: 'fa-clipboard-check', badge: approvalsCount || undefined },
       { label: 'Feriados', path: '/feriados', icon: 'fa-calendar' },
       { label: 'Relatórios', path: '/relatorios', icon: 'fa-chart-line' },
-      { label: 'Reservas', path: '/reservas', icon: 'fa-clipboard-check' },
     ],
     admin: [
       { label: 'Dashboard', path: '/dashboard', icon: 'fa-border-all' },
@@ -150,7 +149,7 @@ export function Sidebar(): React.JSX.Element {
             <div className="user-details">
               <strong className="user-name">{user?.nome ?? 'Usuário'}</strong>
               <span className="user-email">{user?.email ?? `${roleKey}@senai.br`}</span>
-              <span className="user-unit">SENAI Campinas</span>
+              <span className="user-unit">{user?.adminUnits?.[0]?.name ?? ''}</span>
             </div>
           </div>
 

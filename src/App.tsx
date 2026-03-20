@@ -20,7 +20,7 @@ import { Aprovacoes } from './pages/Aprovacoes/Aprovacoes';
 import { MinhasReservas } from './pages/MinhasReservas/MinhasReservas';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ThemeToggle } from './components/ThemeToggle';
-import { Reservas } from  './pages/Reservas/Reservas';
+import { Reservas } from './pages/Reservas/Reservas';
 
 function App(): React.JSX.Element {
   return (
@@ -60,7 +60,7 @@ function App(): React.JSX.Element {
               <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Relatorios /></ProtectedRoute>
             } />
             <Route path="/reservas" element={
-              <ProtectedRoute allowedRoles={['superadmin']}><Reservas /></ProtectedRoute>
+              <ProtectedRoute><Reservas /></ProtectedRoute>
             } />
             <Route path="/minhas-reservas" element={
               <ProtectedRoute><MinhasReservas /></ProtectedRoute>

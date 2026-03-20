@@ -4,14 +4,12 @@ import './Reservas.css';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-const API = 'http://localhost:3001/api';
-
 function getToken(): string {
-  return localStorage.getItem('token') ?? '';
+  return localStorage.getItem('accessToken') ?? '';
 }
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
+  const res = await fetch(`/api${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -102,8 +100,8 @@ function EtapaLocal({
   const [errorS, setErrorS]     = useState('');
 
   useEffect(() => {
-    apiFetch<Unidade[]>('/units')
-      .then(setUnidades)
+    apiFetch<{ data: Unidade[] }>('/units?limit=100')
+      .then((res) => setUnidades(Array.isArray(res) ? res : res.data ?? []))
       .catch(() => setErrorU('Erro ao carregar unidades.'))
       .finally(() => setLoadingU(false));
   }, []);
@@ -112,10 +110,10 @@ function EtapaLocal({
     if (!unidadeId) { setSalas([]); return; }
     setLoadingS(true); setErrorS('');
     const params = new URLSearchParams();
-    params.set('unitId', unidadeId);
+    params.set('unit_ids', unidadeId + ',');
     if (capacidadeMin) params.set('minCapacity', String(capacidadeMin));
-    apiFetch<Sala[]>(`/spaces/all?${params}`)
-      .then(setSalas)
+    apiFetch<{ data: Sala[] }>(`/spaces/all?${params}`)
+      .then((res) => setSalas(Array.isArray(res) ? res : res.data ?? []))
       .catch(() => setErrorS('Erro ao carregar salas.'))
       .finally(() => setLoadingS(false));
   }, [unidadeId, capacidadeMin]);
