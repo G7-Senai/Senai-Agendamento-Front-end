@@ -39,7 +39,7 @@ export function Sidebar(): React.JSX.Element {
           }
         }
 
-        const response = await fetch(`/api/space-bookings?${params.toString()}`, {
+        const response = await fetch(`/api/space-bookings/all?${params.toString()}`, {
           cache: 'no-store',
           headers: {
             Authorization: `Bearer ${token}`,

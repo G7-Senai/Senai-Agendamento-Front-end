@@ -102,10 +102,28 @@ export const Aprovacoes: React.FC = () => {
     setIsLoading(true);
     try {
       const params = new URLSearchParams({ status: selectedStatus });
-      if (isAdmin && userInfo.unit_id) {
-        params.set('unit_id', userInfo.unit_id);
-      } else if (isSuperAdmin && selectedUnitId) {
-        params.set('unit_id', selectedUnitId);
+
+      // O backend NÃO aceita unit_id como query param (não está no DTO).
+      // Para SUPERADMIN filtrar por unidade, buscamos os space_ids da unidade
+      // e passamos como space_ids para o endpoint de bookings.
+      if (isSuperAdmin && selectedUnitId) {
+        const spacesRes = await fetch(`/api/spaces/all?unit_ids=${selectedUnitId}`, {
+          cache: 'no-store',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (spacesRes.ok) {
+          const spacesData = await spacesRes.json();
+          const spaces: any[] = Array.isArray(spacesData) ? spacesData : spacesData.data ?? [];
+          if (spaces.length > 0) {
+            params.set('space_ids', spaces.map((s: any) => s.id).join(','));
+          } else {
+            // Unidade sem salas — retorna lista vazia
+            setAllReservas([]);
+            setCurrentPage(1);
+            setIsLoading(false);
+            return;
+          }
+        }
       }
 
       const res = await fetch(`/api/space-bookings/all?${params.toString()}`, {
@@ -154,7 +172,7 @@ export const Aprovacoes: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [token, userInfo.unit_id, isAdmin, isSuperAdmin, selectedUnitId, selectedStatus]);
+  }, [token, isSuperAdmin, selectedUnitId, selectedStatus]);
 
   useEffect(() => {
     setErrorMsg('');
