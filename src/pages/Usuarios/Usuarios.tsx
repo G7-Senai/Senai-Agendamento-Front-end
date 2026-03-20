@@ -24,7 +24,8 @@ const getCurrentUserInfo = (): CurrentUserInfo | null => {
   try {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
-    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), (c) => c.charCodeAt(0)))) as { role?: string; main_unit_id?: string };
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))) as { role?: string; main_unit_id?: string };
     return { role: payload.role ?? null, main_unit_id: payload.main_unit_id ?? null };
   } catch { return null; }
 };
@@ -33,7 +34,8 @@ const getCurrentUserRole = (): string | null => {
   try {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
-    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), (c) => c.charCodeAt(0)))) as { role?: string };
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))) as { role?: string };
     return payload.role ?? null;
   } catch { return null; }
 };

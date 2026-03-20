@@ -156,6 +156,12 @@ export interface SalaFormData {
   horarios: Record<string, { open: string; close: string }>;
 }
 
+export interface SalaSchedulePayload {
+  week_day: string;
+  open_at: string;
+  close_at: string;
+}
+
 export interface SalaPayload {
   name: string;
   capacity: number;
@@ -163,6 +169,7 @@ export interface SalaPayload {
   maintenance_time: number;
   unit_id?: string | null;
   status?: string;
+  schedule?: SalaSchedulePayload[];
 }
 
 // ─── Device ──────────────────────────────────────────────────────────────────
