@@ -50,6 +50,12 @@ export interface MainUnit {
   nome?: string;
 }
 
+export interface AdminMembership {
+  id: string;
+  unit_id: string;
+  unit: MainUnit;
+}
+
 export interface Admin {
   id: string;
   name: string;
@@ -58,6 +64,7 @@ export interface Admin {
   birthdate?: string;
   status: 'ATIVO' | 'INATIVO';
   main_unit?: MainUnit;
+  user_memberships?: AdminMembership[];
 }
 
 export interface AdminFormData {
@@ -74,6 +81,12 @@ export interface AdminCreateFormData extends AdminFormData {
 
 // ─── Unit ────────────────────────────────────────────────────────────────────
 
+export interface UnitAdmin {
+  id: string;
+  name: string;
+  email: string;
+}
+
 export interface Unit {
   id: string;
   nome: string;
@@ -81,12 +94,14 @@ export interface Unit {
   cnpj: string;
   status: 'ATIVO' | 'INATIVO';
   name?: string;
+  admins?: UnitAdmin[];
 }
 
 export interface UnitFormData {
   nome: string;
   endereco: string;
   cnpj: string;
+  admin_ids?: string[];
 }
 
 // ─── User ────────────────────────────────────────────────────────────────────

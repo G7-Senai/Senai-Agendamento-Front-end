@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import type { Admin } from '../../types';
+import type { Admin, Unit } from '../../types';
 import './ModalNovoAdmin.css';
 
 interface AdminEditFormData {
@@ -8,6 +8,7 @@ interface AdminEditFormData {
   identifier: string;
   password: string;
   birthdate: string;
+  unit_ids: string[];
 }
 
 interface ValidationErrors {
@@ -33,8 +34,10 @@ const formatCPF = (value: string): string => {
 
 export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }: ModalEditarAdminProps): React.JSX.Element | null {
   const [formData, setFormData] = useState<AdminEditFormData>({
-    name: '', email: '', identifier: '', password: '', birthdate: '',
+    name: '', email: '', identifier: '', password: '', birthdate: '', unit_ids: [],
   });
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [loadingUnits, setLoadingUnits] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
@@ -43,17 +46,40 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
 
   useEffect(() => {
     if (isOpen && admin) {
+      const membershipUnitIds = admin.user_memberships?.map((m) => m.unit_id) ?? [];
+      const initialUnitIds = membershipUnitIds.length > 0
+        ? membershipUnitIds
+        : admin.main_unit ? [admin.main_unit.id] : [];
+
       setFormData({
         name: admin.name ?? '',
         email: admin.email ?? '',
         identifier: admin.identifier ?? '',
         password: '',
         birthdate: admin.birthdate ? admin.birthdate.split('T')[0] : '',
+        unit_ids: initialUnitIds,
       });
       setError('');
       setValidationErrors({});
+      fetchUnits();
     }
   }, [isOpen, admin]);
+
+  const fetchUnits = async (): Promise<void> => {
+    setLoadingUnits(true);
+    try {
+      const response = await fetch('/api/units?limit=100', {
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (!response.ok) throw new Error('Erro ao buscar unidades');
+      const result = await response.json();
+      setUnits(result.data ?? result ?? []);
+    } catch {
+      setError('Não foi possível carregar as unidades.');
+    } finally {
+      setLoadingUnits(false);
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
@@ -64,6 +90,19 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
     }
   };
 
+  const toggleUnit = (unitId: string): void => {
+    setFormData((prev) => {
+      const isSelected = prev.unit_ids.includes(unitId);
+      const newUnitIds = isSelected
+        ? prev.unit_ids.filter((id) => id !== unitId)
+        : [...prev.unit_ids, unitId];
+      return { ...prev, unit_ids: newUnitIds };
+    });
+    if (validationErrors.unit_ids) {
+      setValidationErrors((prev) => { const n = { ...prev }; delete n.unit_ids; return n; });
+    }
+  };
+
   const validateForm = (): boolean => {
     const errors: ValidationErrors = {};
     if (!formData.name.trim()) errors.name = 'Nome é obrigatório';
@@ -71,6 +110,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Email inválido';
     if (!formData.identifier.trim()) errors.identifier = 'CPF é obrigatório';
     if (formData.password && formData.password.length < 8) errors.password = 'Senha deve ter no mínimo 8 caracteres';
+    if (formData.unit_ids.length === 0) errors.unit_ids = 'Selecione pelo menos uma unidade';
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -85,6 +125,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
         name: formData.name.trim(),
         email: formData.email.trim(),
         identifier: formData.identifier.trim(),
+        unit_ids: formData.unit_ids,
       };
       if (formData.password) payload.password = formData.password;
       if (formData.birthdate) payload.birthdate = new Date(formData.birthdate).toISOString();
@@ -113,6 +154,8 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
   };
 
   if (!isOpen) return null;
+
+  const activeUnits = units.filter((u) => u.status === 'ATIVO');
 
   return (
     <div className="modal-overlay">
@@ -161,16 +204,66 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
               </div>
             </div>
 
-            {admin?.main_unit && (
-              <>
-                <h3 className="section-title" style={{ marginTop: '24px' }}>Unidade Principal</h3>
-                <div className="form-group full-width">
-                  <label>Unidade Vinculada</label>
-                  <input type="text" value={admin.main_unit.name ?? admin.main_unit.nome ?? '-'} disabled style={{ backgroundColor: '#F3F4F6' }} />
-                  <span className="error-text" style={{ color: '#6B7280' }}>A unidade não pode ser alterada por aqui.</span>
+            <h3 className="section-title" style={{ marginTop: '24px' }}>Unidades Vinculadas *</h3>
+            <div className="form-group full-width">
+              <label>Selecione as unidades onde este admin terá acesso</label>
+              {loadingUnits ? (
+                <div className="loading-units">Carregando unidades...</div>
+              ) : (
+                <div
+                  style={{
+                    border: `1px solid ${validationErrors.unit_ids ? '#EF4444' : '#D1D5DB'}`,
+                    borderRadius: '6px',
+                    maxHeight: '180px',
+                    overflowY: 'auto',
+                    padding: '4px 0',
+                  }}
+                >
+                  {activeUnits.length === 0 && (
+                    <div style={{ padding: '12px', textAlign: 'center', color: '#6B7280', fontSize: '13px' }}>
+                      Nenhuma unidade ativa encontrada.
+                    </div>
+                  )}
+                  {activeUnits.map((unit) => {
+                    const isChecked = formData.unit_ids.includes(unit.id);
+                    return (
+                      <label
+                        key={unit.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          padding: '8px 12px',
+                          cursor: loading ? 'not-allowed' : 'pointer',
+                          backgroundColor: isChecked ? '#EFF6FF' : 'transparent',
+                          borderBottom: '1px solid #F3F4F6',
+                          fontSize: '14px',
+                          color: '#111827',
+                          transition: 'background-color 0.15s',
+                        }}
+                        onMouseEnter={(e) => { if (!isChecked) (e.currentTarget as HTMLElement).style.backgroundColor = '#F9FAFB'; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = isChecked ? '#EFF6FF' : 'transparent'; }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleUnit(unit.id)}
+                          disabled={loading}
+                          style={{ accentColor: '#00458E', width: '16px', height: '16px', cursor: loading ? 'not-allowed' : 'pointer' }}
+                        />
+                        <span>{unit.nome ?? unit.name}</span>
+                      </label>
+                    );
+                  })}
                 </div>
-              </>
-            )}
+              )}
+              {formData.unit_ids.length > 0 && (
+                <span style={{ color: '#6B7280', fontSize: '12px', marginTop: '4px' }}>
+                  {formData.unit_ids.length} unidade(s) selecionada(s)
+                </span>
+              )}
+              {validationErrors.unit_ids && <span className="error-text">{validationErrors.unit_ids}</span>}
+            </div>
           </div>
 
           <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
@@ -189,7 +282,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
             </button>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button type="button" className="btn-cancel" onClick={onClose} disabled={loading}>Cancelar</button>
-              <button type="submit" className="btn-confirm" disabled={loading}>
+              <button type="submit" className="btn-confirm" disabled={loading || loadingUnits}>
                 {loading ? 'Salvando...' : 'Salvar Alterações'}
               </button>
             </div>
