@@ -97,8 +97,10 @@ const CardReserva: React.FC<CardReservaProps> = ({ booking, onCancel }) => {
       {/* Cabeçalho do card */}
       <div className="mr-card-header" onClick={() => setExpanded(e => !e)}>
         <div className="mr-card-main">
-          <p className="mr-card-purpose">{booking.purpose}</p>
-          <p className="mr-card-room">{booking.spaceName}</p>
+          <p className="mr-card-purpose">{booking.spaceName}</p>
+          {booking.purpose && booking.purpose !== 'Sem finalidade informada' && (
+            <p className="mr-card-room">{booking.purpose}</p>
+          )}
           <div className="mr-card-meta">
             <span className="mr-meta-item">
               <i className="fa-solid fa-location-dot" />
@@ -204,14 +206,34 @@ export function MinhasReservas(): React.JSX.Element {
     setIsLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/space-bookings/all', {
-        cache: 'no-store',
-        headers: { Authorization: `Bearer ${getToken()}` },
+      const headers = { Authorization: `Bearer ${getToken()}` };
+
+      const [bookingsRes, spacesRes] = await Promise.all([
+        fetch('/api/space-bookings/all', { cache: 'no-store', headers }),
+        fetch('/api/spaces/all?limit=200', { cache: 'no-store', headers }),
+      ]);
+
+      if (!bookingsRes.ok) throw new Error(`Erro ${bookingsRes.status}`);
+      const bookingsData = await bookingsRes.json();
+      const list: any[] = Array.isArray(bookingsData) ? bookingsData : bookingsData.data ?? [];
+
+      // Build space lookup map (spaces now include unit)
+      const spaceMap = new Map<string, any>();
+      if (spacesRes.ok) {
+        const spacesData = await spacesRes.json();
+        const spaces: any[] = Array.isArray(spacesData) ? spacesData : spacesData.data ?? [];
+        for (const s of spaces) spaceMap.set(s.id, s);
+      }
+
+      // Enrich bookings with space/unit data
+      const enriched = list.map((b: any) => {
+        if (!b.space && b.space_id && spaceMap.has(b.space_id)) {
+          b.space = spaceMap.get(b.space_id);
+        }
+        return b;
       });
-      if (!res.ok) throw new Error(`Erro ${res.status}`);
-      const data = await res.json();
-      const list: any[] = Array.isArray(data) ? data : data.data ?? [];
-      setAllBookings(list.map(mapApiBooking));
+
+      setAllBookings(enriched.map(mapApiBooking));
     } catch (e) {
       setError((e as Error).message ?? 'Erro ao carregar reservas.');
     } finally {

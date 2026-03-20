@@ -101,50 +101,54 @@ export const Aprovacoes: React.FC = () => {
   const fetchApprovals = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     try {
-      const params = new URLSearchParams();
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
-      // O backend NÃO aceita unit_id como query param (não está no DTO).
-      // Para SUPERADMIN filtrar por unidade, buscamos os space_ids da unidade
-      // e passamos como space_ids para o endpoint de bookings.
-      if (isSuperAdmin && selectedUnitId) {
-        const spacesRes = await fetch(`/api/spaces/all?unit_ids=${selectedUnitId}`, {
-          cache: 'no-store',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        if (spacesRes.ok) {
-          const spacesData = await spacesRes.json();
-          const spaces: any[] = Array.isArray(spacesData) ? spacesData : spacesData.data ?? [];
-          if (spaces.length > 0) {
-            params.set('space_ids', spaces.map((s: any) => s.id).join(','));
-          } else {
-            // Unidade sem salas — retorna lista vazia
-            setAllReservas([]);
-            setCurrentPage(1);
-            setIsLoading(false);
-            return;
-          }
-        }
-      }
+      // Fetch bookings + spaces + users in parallel
+      const [bookingsRes, spacesRes, usersRes] = await Promise.all([
+        fetch('/api/space-bookings/all', { cache: 'no-store', headers }),
+        fetch('/api/spaces/all?limit=200', { cache: 'no-store', headers }),
+        fetch('/api/users/all?limit=500', { cache: 'no-store', headers }),
+      ]);
 
-      const qs = params.toString();
-      const res = await fetch(`/api/space-bookings/all${qs ? `?${qs}` : ''}`, {
-        cache: 'no-store',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-
-      if (!res.ok) {
+      if (!bookingsRes.ok) {
         throw new Error(
-          res.status === 401 || res.status === 403
+          bookingsRes.status === 401 || bookingsRes.status === 403
             ? 'Acesso negado. Verifique suas permissões.'
             : 'Falha ao carregar reservas.'
         );
       }
 
-      const data = await res.json();
+      const data = await bookingsRes.json();
       const bookings: any[] = Array.isArray(data) ? data : data.data ?? [];
 
+      // Build lookup maps (spaces now include unit)
+      const spaceMap = new Map<string, any>();
+      if (spacesRes.ok) {
+        const sd = await spacesRes.json();
+        const spaces: any[] = Array.isArray(sd) ? sd : sd.data ?? [];
+        for (const s of spaces) spaceMap.set(s.id, s);
+      }
+
+      const userMap = new Map<string, any>();
+      if (usersRes.ok) {
+        const ud = await usersRes.json();
+        const users: any[] = Array.isArray(ud) ? ud : ud.data ?? [];
+        for (const u of users) userMap.set(u.id, u);
+      }
+
+      // Filter by unit if needed
+      let filtered = bookings;
+      if (isSuperAdmin && selectedUnitId) {
+        filtered = bookings.filter((b: any) => {
+          const space = spaceMap.get(b.space_id);
+          return space?.unit_id === selectedUnitId;
+        });
+      }
+
       setAllReservas(
-        bookings.map((b) => {
+        filtered.map((b: any) => {
+          const space = b.space ?? spaceMap.get(b.space_id);
+          const user = b.user ?? userMap.get(b.user_id);
           const startAt = b.start_at ? new Date(b.start_at) : null;
           const endAt = b.end_at ? new Date(b.end_at) : null;
           const pad = (n: number) => String(n).padStart(2, '0');
@@ -152,13 +156,13 @@ export const Aprovacoes: React.FC = () => {
             d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
           return {
             id: b.id,
-            nomeUsuario: b.user?.name ?? 'Usuário desconhecido',
-            emailUsuario: b.user?.email ?? '',
-            avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(b.user?.name ?? 'User')}&background=0D8ABC&color=fff`,
+            nomeUsuario: user?.name ?? 'Usuário desconhecido',
+            emailUsuario: user?.email ?? '',
+            avatarUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name ?? 'User')}&background=0D8ABC&color=fff`,
             status: b.status ?? 'PENDENTE',
             temConflito: false,
-            sala: b.space?.name ?? 'Sala desconhecida',
-            unidade: b.space?.unit?.name ?? 'Unidade desconhecida',
+            sala: space?.name ?? 'Sala desconhecida',
+            unidade: space?.unit?.name ?? 'Unidade desconhecida',
             data: startAt ? startAt.toLocaleDateString('pt-BR') : '',
             horario: startAt && endAt ? `${toTime(startAt)} - ${toTime(endAt)}` : '',
             finalidade: b.title ?? 'Sem descrição',

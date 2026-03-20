@@ -20,15 +20,45 @@ interface Booking {
 // ─── API ──────────────────────────────────────────────────────────────────────
 
 async function fetchBookings(): Promise<Booking[]> {
-  const res = await fetch('/api/bookings/me', {
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
-    },
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+  };
+
+  const [bookingsRes, spacesRes] = await Promise.all([
+    fetch('/api/space-bookings/all', { headers }),
+    fetch('/api/spaces/all?limit=200', { headers }),
+  ]);
+
+  if (!bookingsRes.ok) throw new Error('Erro ao buscar reservas');
+  const bookingsData = await bookingsRes.json();
+  const list: any[] = Array.isArray(bookingsData) ? bookingsData : bookingsData.data ?? [];
+
+  // Build space lookup map (spaces now include unit)
+  const spaceMap = new Map<string, any>();
+  if (spacesRes.ok) {
+    const sd = await spacesRes.json();
+    const spaces: any[] = Array.isArray(sd) ? sd : sd.data ?? [];
+    for (const s of spaces) spaceMap.set(s.id, s);
+  }
+
+  return list.map((b: any) => {
+    const space = b.space ?? spaceMap.get(b.space_id);
+    const startAt = b.start_at ? new Date(b.start_at) : null;
+    const endAt = b.end_at ? new Date(b.end_at) : null;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const toTime = (d: Date | null) => d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+    const dateStr = startAt ? `${startAt.getFullYear()}-${pad(startAt.getMonth() + 1)}-${pad(startAt.getDate())}` : '';
+    return {
+      id: b.id,
+      spaceName: space?.name ?? 'Sala desconhecida',
+      unitName: space?.unit?.name ?? 'Unidade desconhecida',
+      date: dateStr,
+      slots: startAt && endAt ? [toTime(startAt), toTime(endAt)] : [],
+      status: b.status === 'NEGADO' ? 'REJEITADO' : b.status ?? 'PENDENTE',
+      pin: b.access_pin != null ? String(b.access_pin) : undefined,
+    };
   });
-  if (!res.ok) throw new Error('Erro ao buscar reservas');
-  const data = await res.json();
-  return Array.isArray(data) ? data : data.data ?? [];
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

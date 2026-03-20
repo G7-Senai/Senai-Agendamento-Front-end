@@ -107,27 +107,18 @@ function EtapaLocal({
         const salas = Array.isArray(spacesRes) ? spacesRes : spacesRes.data ?? [];
         setAllSalas(salas);
 
-        // Tenta buscar unidades (pode dar 403 para usuário comum)
-        try {
-          const unitsRes = await apiFetch<{ data: Unidade[] } | Unidade[]>('/units?limit=100');
-          const units = Array.isArray(unitsRes) ? unitsRes : unitsRes.data ?? [];
-          setUnidades(units);
-        } catch {
-          // Fallback: extrai unidades únicas das salas
-          const unitMap = new Map<string, Unidade>();
-          let count = 1;
-          for (const s of salas) {
-            if (!unitMap.has(s.unit_id)) {
-              unitMap.set(s.unit_id, {
-                id: s.unit_id,
-                name: s.unit?.name ?? `Unidade ${count}`,
-                address: s.unit?.address ?? '',
-              });
-              count++;
-            }
+        // Extrai unidades únicas das salas (agora spaces retorna unit.name)
+        const unitMap = new Map<string, Unidade>();
+        for (const s of salas) {
+          if (!unitMap.has(s.unit_id)) {
+            unitMap.set(s.unit_id, {
+              id: s.unit_id,
+              name: s.unit?.name ?? 'Unidade',
+              address: s.unit?.address ?? '',
+            });
           }
-          setUnidades(Array.from(unitMap.values()));
         }
+        setUnidades(Array.from(unitMap.values()));
       } catch {
         setError('Erro ao carregar salas.');
       } finally {
