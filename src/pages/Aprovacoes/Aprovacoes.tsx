@@ -27,7 +27,8 @@ const decodeToken = (): { role: string | null; unit_id: string | null } => {
   try {
     const token = localStorage.getItem('accessToken');
     if (!token) return { role: null, unit_id: null };
-    const payload = JSON.parse(atob(token.split('.')[1])) as { role?: string; main_unit_id?: string };
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64)) as { role?: string; main_unit_id?: string };
     return { role: payload.role ?? null, unit_id: payload.main_unit_id ?? null };
   } catch {
     return { role: null, unit_id: null };

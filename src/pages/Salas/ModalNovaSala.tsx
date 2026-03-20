@@ -10,6 +10,16 @@ interface UnitOption {
 
 const DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
 
+const DIA_TO_WEEKDAY: Record<string, string> = {
+  'Segunda-feira': 'SEGUNDA',
+  'Terça-feira': 'TERCA',
+  'Quarta-feira': 'QUARTA',
+  'Quinta-feira': 'QUINTA',
+  'Sexta-feira': 'SEXTA',
+  'Sábado': 'SABADO',
+  'Domingo': 'DOMINGO',
+};
+
 const DEFAULT_FORM: SalaFormData = {
   name: '',
   capacity: '',
@@ -112,7 +122,15 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
       maintenance_time: Number(form.maintenance_time) || 0,
     };
 
-    if (!sala) { payload.unit_id = selectedUnitId; payload.status = 'ATIVO'; }
+    if (!sala) {
+      payload.unit_id = selectedUnitId;
+      payload.status = 'ATIVO';
+      payload.schedule = form.dias.map((dia) => ({
+        week_day: DIA_TO_WEEKDAY[dia],
+        open_at: `2000-01-01T${form.horarios[dia]?.open ?? '08:00'}:00Z`,
+        close_at: `2000-01-01T${form.horarios[dia]?.close ?? '18:00'}:00Z`,
+      }));
+    }
 
     setLoading(true);
     try {
