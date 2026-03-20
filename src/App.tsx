@@ -21,6 +21,7 @@ import { MinhasReservas } from './pages/MinhasReservas/MinhasReservas';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Reservas } from './pages/Reservas/Reservas';
+import { Perfil } from './pages/Perfil/Perfil';
 
 function App(): React.JSX.Element {
   return (
@@ -34,13 +35,14 @@ function App(): React.JSX.Element {
             <Route path="/login" element={<Login />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/em-construcao" element={<ConstructionPage />} />
-            
 
             {/* --- ROTAS PROTEGIDAS --- */}
             <Route path="/dashboard" element={
               <ProtectedRoute><Dashboard /></ProtectedRoute>
             } />
-
+            <Route path="/perfil" element={
+              <ProtectedRoute><Perfil /></ProtectedRoute>
+            } />
             <Route path="/usuarios" element={
               <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Usuarios /></ProtectedRoute>
             } />

@@ -24,7 +24,7 @@ export function Sidebar(): React.JSX.Element {
         }
 
         const params = new URLSearchParams({ status: 'PENDENTE' });
-        
+
         // Se for ADMIN, filtrar pela unidade
         if (roleKey === 'admin') {
           try {
@@ -110,14 +110,14 @@ export function Sidebar(): React.JSX.Element {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-header">
+      <Link to="/perfil" className="sidebar-header" style={{ textDecoration: 'none' }}>
         <img src={logoBranco} alt="SENAI" className="header-logo-img" />
         <div className="header-separator"></div>
         <div className="header-text">
           <span>Reserva de</span>
           <span>Espaços</span>
         </div>
-      </div>
+      </Link>
 
       <nav className="sidebar-nav">
         {currentMenu.map((item, index) => (
@@ -142,8 +142,8 @@ export function Sidebar(): React.JSX.Element {
         </Link>
 
         <div className="sidebar-footer">
-          <div className="user-info-row">
-            <div className="avatar-circle">
+          <Link to="/perfil" className="user-info-row" style={{ textDecoration: 'none' }}>
+            <div className="avatar-circle" title="Ver perfil">
               {roleKey.substring(0, 2).toUpperCase()}
             </div>
             <div className="user-details">
@@ -151,7 +151,7 @@ export function Sidebar(): React.JSX.Element {
               <span className="user-email">{user?.email ?? `${roleKey}@senai.br`}</span>
               <span className="user-unit">{user?.adminUnits?.[0]?.name ?? ''}</span>
             </div>
-          </div>
+          </Link>
 
           <button onClick={handleLogout} className="logout-btn">
             <i className="fa-solid fa-arrow-right-from-bracket"></i>
