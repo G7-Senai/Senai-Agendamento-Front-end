@@ -50,12 +50,6 @@ export interface MainUnit {
   nome?: string;
 }
 
-export interface AdminMembership {
-  id: string;
-  unit_id: string;
-  unit: MainUnit;
-}
-
 export interface Admin {
   id: string;
   name: string;
@@ -64,7 +58,6 @@ export interface Admin {
   birthdate?: string;
   status: 'ATIVO' | 'INATIVO';
   main_unit?: MainUnit;
-  user_memberships?: AdminMembership[];
 }
 
 export interface AdminFormData {
@@ -81,12 +74,6 @@ export interface AdminCreateFormData extends AdminFormData {
 
 // ─── Unit ────────────────────────────────────────────────────────────────────
 
-export interface UnitAdmin {
-  id: string;
-  name: string;
-  email: string;
-}
-
 export interface Unit {
   id: string;
   nome: string;
@@ -94,14 +81,12 @@ export interface Unit {
   cnpj: string;
   status: 'ATIVO' | 'INATIVO';
   name?: string;
-  admins?: UnitAdmin[];
 }
 
 export interface UnitFormData {
   nome: string;
   endereco: string;
   cnpj: string;
-  admin_ids?: string[];
 }
 
 // ─── User ────────────────────────────────────────────────────────────────────
@@ -156,12 +141,6 @@ export interface SalaFormData {
   horarios: Record<string, { open: string; close: string }>;
 }
 
-export interface SalaSchedulePayload {
-  week_day: string;
-  open_at: string;
-  close_at: string;
-}
-
 export interface SalaPayload {
   name: string;
   capacity: number;
@@ -169,7 +148,6 @@ export interface SalaPayload {
   maintenance_time: number;
   unit_id?: string | null;
   status?: string;
-  schedule?: SalaSchedulePayload[];
 }
 
 // ─── Device ──────────────────────────────────────────────────────────────────

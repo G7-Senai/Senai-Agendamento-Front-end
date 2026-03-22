@@ -3,22 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import type { Sala, SalaFormData, SalaPayload } from '../../types';
 import './Salas.css';
 
-interface UnitOption {
-  id: string;
-  name: string;
-}
-
 const DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
-
-const DIA_TO_WEEKDAY: Record<string, string> = {
-  'Segunda-feira': 'SEGUNDA',
-  'Terça-feira': 'TERCA',
-  'Quarta-feira': 'QUARTA',
-  'Quinta-feira': 'QUINTA',
-  'Sexta-feira': 'SEXTA',
-  'Sábado': 'SABADO',
-  'Domingo': 'DOMINGO',
-};
 
 const DEFAULT_FORM: SalaFormData = {
   name: '',
@@ -51,8 +36,6 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
   const [form, setForm] = useState<SalaFormData>(DEFAULT_FORM);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [selectedUnitId, setSelectedUnitId] = useState<string>('');
-  const [unitOptions, setUnitOptions] = useState<UnitOption[]>([]);
 
   useEffect(() => {
     if (sala) {
@@ -61,34 +44,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
       setForm(DEFAULT_FORM);
     }
     setError('');
-    if (!sala) setSelectedUnitId('');
   }, [sala, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || sala) return;
-
-    if (user?.role === 'superadmin') {
-      fetch('/api/units', {
-        headers: { Authorization: `Bearer ${user.token}` },
-      })
-        .then((res) => res.json())
-        .then((json) => {
-          const units: UnitOption[] = (json.data ?? [])
-            .filter((u: { status?: string }) => u.status === 'ATIVO')
-            .map((u: { id: string; name?: string }) => ({ id: u.id, name: u.name ?? '' }));
-          setUnitOptions(units);
-          if (units.length === 1) setSelectedUnitId(units[0].id);
-        })
-        .catch(() => setUnitOptions([]));
-    } else if (user?.role === 'admin') {
-      const units: UnitOption[] = (user.adminUnits ?? []).map((u) => ({
-        id: u.id,
-        name: u.name ?? u.nome ?? '',
-      }));
-      setUnitOptions(units);
-      if (units.length === 1) setSelectedUnitId(units[0].id);
-    }
-  }, [isOpen, sala, user]);
 
   if (!isOpen) return null;
 
@@ -111,7 +67,6 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
 
   const handleSubmit = async (): Promise<void> => {
     setError('');
-    if (!sala && !selectedUnitId) { setError('Selecione uma unidade.'); return; }
     if (!String(form.name).trim()) { setError('O nome da sala é obrigatório.'); return; }
     if (!form.capacity || Number(form.capacity) <= 0) { setError('A capacidade deve ser maior que zero.'); return; }
 
@@ -122,15 +77,7 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
       maintenance_time: Number(form.maintenance_time) || 0,
     };
 
-    if (!sala) {
-      payload.unit_id = selectedUnitId;
-      payload.status = 'ATIVO';
-      payload.schedule = form.dias.map((dia) => ({
-        week_day: DIA_TO_WEEKDAY[dia],
-        open_at: `2000-01-01T${form.horarios[dia]?.open ?? '08:00'}:00Z`,
-        close_at: `2000-01-01T${form.horarios[dia]?.close ?? '18:00'}:00Z`,
-      }));
-    }
+    if (!sala) { payload.unit_id = user?.unit_id; payload.status = 'ATIVO'; }
 
     setLoading(true);
     try {
@@ -156,21 +103,6 @@ export function ModalNovaSala({ isOpen, onClose, sala, onSave }: ModalNovaSalaPr
         {error && <div className="modal-error-banner"><i className="fa-solid fa-circle-exclamation"></i> {error}</div>}
 
         <div className="modal-body-full">
-          {!sala && (
-            <div className="modal-section">
-              <h4 className="section-label">Unidade</h4>
-              <div className="form-group full">
-                <label>Unidade *</label>
-                <select value={selectedUnitId} onChange={(e) => setSelectedUnitId(e.target.value)} disabled={loading}>
-                  <option value="">Selecione uma unidade</option>
-                  {unitOptions.map((u) => (
-                    <option key={u.id} value={u.id}>{u.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
           <div className="modal-section">
             <h4 className="section-label">Dados da Sala</h4>
             <div className="form-group full">

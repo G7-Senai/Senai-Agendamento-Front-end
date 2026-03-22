@@ -175,13 +175,12 @@ export function Unidades(): React.JSX.Element {
               </tbody>
             </table>
           </div>
+          <div className="pagination-row">
+            <button className="btn-page" onClick={() => setMeta((p) => ({ ...p, page: p.page - 1 }))} disabled={meta.page <= 1 || isLoading}>Anterior</button>
+            <span>Página {meta.page} de {meta.totalPages || 1}</span>
+            <button className="btn-page" onClick={() => setMeta((p) => ({ ...p, page: p.page + 1 }))} disabled={meta.page >= (meta.totalPages || 1) || isLoading}>Próxima</button>
+          </div>
         </section>
-
-        <div className="pagination-row">
-          <button className="btn-page" onClick={() => setMeta((p) => ({ ...p, page: p.page - 1 }))} disabled={meta.page <= 1 || isLoading}>Anterior</button>
-          <span>Página {meta.page} de {meta.totalPages || 1}</span>
-          <button className="btn-page" onClick={() => setMeta((p) => ({ ...p, page: p.page + 1 }))} disabled={meta.page >= (meta.totalPages || 1) || isLoading}>Próxima</button>
-        </div>
       </main>
 
       <ModalEditarUnidade

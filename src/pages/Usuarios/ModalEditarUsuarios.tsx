@@ -21,7 +21,7 @@ const getCurrentUserInfo = (): CurrentUserInfo | null => {
   try {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const base64 = token.split('.')[1];
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
       role?: string;

@@ -9,7 +9,7 @@ import logoBranco from '../../assets/senai-logo-branco.png';
 
 export function Login(): React.JSX.Element {
   const navigate = useNavigate();
-  const { login, isAuthenticated, user } = useAuth();
+  const { login, isAuthenticated } = useAuth();
 
   const [email, setEmail] = useState<string>('');
   const [senha, setSenha] = useState<string>('');
@@ -19,11 +19,9 @@ export function Login(): React.JSX.Element {
 
   useEffect(() => {
     if (isAuthenticated) {
-      const role = user?.role?.toLowerCase();
-      const home = (role === 'user' || role === 'aluno') ? '/perfil' : '/dashboard';
-      navigate(home, { replace: true });
+      navigate('/dashboard', { replace: true });
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, navigate]);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
@@ -39,9 +37,7 @@ export function Login(): React.JSX.Element {
     try {
       const userData = await authService.login(email, senha);
       login(userData);
-      const role = userData.role?.toLowerCase();
-      const home = (role === 'user' || role === 'aluno') ? '/perfil' : '/dashboard';
-      navigate(home, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       const error = err as Error;
       setErrorMsg(error.message || 'Não foi possível autenticar. Verifique suas credenciais e se a API está ativa.');

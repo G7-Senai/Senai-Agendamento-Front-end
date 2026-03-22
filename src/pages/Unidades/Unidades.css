@@ -18,6 +18,15 @@
 }
 .btn-primary:hover { background: #003366; }
 
+.btn-new-unit {
+    background: #00458E; color: white; border: none;
+    padding: 10px 20px; border-radius: 6px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+}
+.btn-new-unit:hover { background: #003366; }
+
 /* --- FILTROS --- */
 .filter-card {
     background: white;
@@ -92,9 +101,9 @@
     padding: 4px 12px; border-radius: 20px;
     font-size: 11px; font-weight: 700; display: inline-block;
 }
-.status-pill.active { background: #ECFDF5; color: #059669; }     /* Verde */
+.status-pill.active { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }     /* Verde */
 .status-pill.warning { background: #FFFBEB; color: #D97706; }   /* Amarelo */
-.status-pill.inactive { background: #FEF2F2; color: #DC2626; }  /* Vermelho */
+.status-pill.inactive { background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; }
 
 /* Ações */
 .actions-cell { text-align: right; }
@@ -112,39 +121,34 @@
 }
 
 .pagination-row {
+    padding: 12px 20px 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    background: var(--card-bg, #fff);
-    border: 1px solid #E5E7EB;
-    border-radius: 8px;
-    margin-top: 8px;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #E5E7EB;
+    background: #FFFFFF;
 }
 
 .pagination-row span {
-    font-size: 14px;
-    font-weight: 700;
-    color: #111827;
+    font-size: 13px;
+    color: #374151;
+    font-weight: 500;
 }
 
 .btn-page {
-    background: none;
-    border: none;
-    font-size: 14px;
-    font-weight: 500;
-    color: #6B7280;
-    padding: 0;
+    border: 1px solid #D1D5DB;
+    background: #FFFFFF;
+    color: #374151;
+    padding: 7px 12px;
+    border-radius: 6px;
     cursor: pointer;
-    transition: color 0.2s;
-}
-
-.btn-page:hover:not(:disabled) {
-    color: #00458E;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .btn-page:disabled {
-    opacity: 0.4;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Sidebar } from '../../components/Sidebar';
 import { ModalNovaSala } from './ModalNovaSala';
+import { ModalAgenda } from './ModalAgenda';
 import { useAuth } from '../../contexts/AuthContext';
-import type { Sala, SalaStatus, SalaPayload, AdminUnit } from '../../types';
+import type { Sala, SalaStatus, SalaPayload } from '../../types';
 import './Salas.css';
 
 const STATUS_OPTIONS: SalaStatus[] = ['ATIVO', 'INATIVO', 'MANUTENCAO'];
@@ -17,13 +18,18 @@ export function Salas(): React.JSX.Element {
   const [error, setError] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
-  const [unitFilter, setUnitFilter] = useState<string>('');
-  const [unitOptions, setUnitOptions] = useState<AdminUnit[]>([]);
   const [page, setPage] = useState<number>(1);
   const limit = 10;
+
+  // ESTADOS PARA MODAIS
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedSala, setSelectedSala] = useState<Sala | null>(null);
   const [confirmDeactivate, setConfirmDeactivate] = useState<Sala | null>(null);
+
+  // 2. NOVOS ESTADOS PARA A AGENDA
+  const [isAgendaOpen, setIsAgendaOpen] = useState<boolean>(false);
+  const [salaParaAgenda, setSalaParaAgenda] = useState<Sala | null>(null);
+
   const totalPages = Math.ceil(total / limit);
 
   const authHeader = (): Record<string, string> => ({
@@ -31,36 +37,19 @@ export function Salas(): React.JSX.Element {
     Authorization: `Bearer ${user?.token ?? ''}`,
   });
 
-  // Carregar opções de unidade pro filtro
-  useEffect(() => {
-    if (!user) return;
-    if (user.role === 'superadmin') {
-      fetch('/api/units?limit=100', { headers: authHeader() })
-        .then((r) => r.json())
-        .then((res) => setUnitOptions((res.data ?? res ?? []).map((u: any) => ({ id: u.id, name: u.name ?? u.nome }))))
-        .catch(() => setUnitOptions([]));
-    } else if (user.adminUnits?.length) {
-      setUnitOptions(user.adminUnits.map((u) => ({ id: u.id, name: u.name ?? u.nome })));
-    }
-  }, [user?.token]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const fetchSalas = useCallback(async (): Promise<void> => {
     setLoading(true); setError('');
     try {
       const params = new URLSearchParams({ page: String(page), limit: String(limit) });
       if (statusFilter) params.append('status', statusFilter);
 
-      // Filtrar por unidade selecionada ou todas do admin
-      if (unitFilter) {
-        params.append('unit_ids', unitFilter + ',');
-      } else if (user?.adminUnitIds?.length) {
+      if (user?.adminUnitIds?.length) {
         params.append('unit_ids', user.adminUnitIds.join(',') + ',');
       } else if (user?.unit_id) {
         params.append('unit_ids', user.unit_id + ',');
       }
 
       const res = await fetch(`/api/spaces/all?${params.toString()}`, { headers: authHeader() });
-
       if (res.status === 403) { setError('Você não tem permissão para visualizar as salas.'); return; }
       if (!res.ok) throw new Error('Erro ao carregar salas.');
 
@@ -69,10 +58,10 @@ export function Salas(): React.JSX.Element {
       else { setSalas(data.data ?? data.spaces ?? []); setTotal(data.total ?? 0); }
     } catch (err) { setError((err as Error).message ?? 'Erro desconhecido.'); }
     finally { setLoading(false); }
-  }, [page, statusFilter, unitFilter, user?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page, statusFilter, user?.token]);
 
   useEffect(() => { fetchSalas(); }, [fetchSalas]);
-  useEffect(() => { setPage(1); }, [statusFilter, unitFilter]);
+  useEffect(() => { setPage(1); }, [statusFilter]);
 
   const filteredSalas = salas.filter((sala) => sala.name?.toLowerCase().includes(searchTerm.toLowerCase()));
 
@@ -125,12 +114,6 @@ export function Salas(): React.JSX.Element {
             <i className="fa-solid fa-magnifying-glass"></i>
             <input type="text" placeholder="Buscar por nome da sala..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           </div>
-          {unitOptions.length > 0 && (
-            <select className="filter-select" value={unitFilter} onChange={(e) => setUnitFilter(e.target.value)}>
-              <option value="">Todas as unidades</option>
-              {unitOptions.map((u) => <option key={u.id} value={u.id}>{u.name ?? u.nome}</option>)}
-            </select>
-          )}
           <select className="filter-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">Todos os status</option>
             {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
@@ -168,9 +151,19 @@ export function Salas(): React.JSX.Element {
                       </td>
                       <td>{sala.maintenance_time > 0 ? `${sala.maintenance_time} min` : '—'}</td>
                       <td className="actions-cell">
+                        {/* 3. BOTÃO DE AGENDA ADICIONADO AQUI */}
+                        <button 
+                          className="action-btn-icon" 
+                          title="Ver Agenda" 
+                          onClick={() => { setSalaParaAgenda(sala); setIsAgendaOpen(true); }}
+                        >
+                          <i className="fa-solid fa-calendar-days" style={{ color: '#007bff' }}></i>
+                        </button>
+
                         <button className="action-btn-icon" title="Editar" onClick={() => { setSelectedSala(sala); setIsModalOpen(true); }}>
                           <i className="fa-regular fa-pen-to-square"></i>
                         </button>
+                        
                         {sala.status === 'ATIVO' && (
                           <button className="action-btn-icon delete" title="Desativar" onClick={() => setConfirmDeactivate(sala)}>
                             <i className="fa-solid fa-ban"></i>
@@ -195,6 +188,17 @@ export function Salas(): React.JSX.Element {
       </main>
 
       <ModalNovaSala isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} sala={selectedSala} onSave={handleSave} />
+
+      {isAgendaOpen && (
+        <ModalAgenda 
+          isOpen={isAgendaOpen} 
+          onClose={() => {
+            setIsAgendaOpen(false);
+            setSalaParaAgenda(null);
+          }} 
+          sala={salaParaAgenda} 
+        />
+      )}
 
       {confirmDeactivate && (
         <div className="modal-overlay">

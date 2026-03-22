@@ -31,9 +31,7 @@ export const authService = {
     const data: LoginApiResponse = await response.json();
 
     // Decodifica JWT com suporte a UTF-8 (acentos em nomes de unidades)
-    // Converte base64url → base64 padrão (atob não aceita base64url)
-    const base64url = data.accessToken.split('.')[1];
-    const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
+    const base64 = data.accessToken.split('.')[1];
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const payload: JwtPayload = JSON.parse(new TextDecoder().decode(bytes));
 
