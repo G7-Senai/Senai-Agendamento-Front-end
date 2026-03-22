@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Calendar as CalendarIcon, Users, CheckCircle, Clock, User, Bookmark, Watch, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User, Bookmark, Watch, ChevronLeft, ChevronRight, CheckCircle, Clock, Users } from 'lucide-react';
 
 interface Reserva {
   id: string;
@@ -24,6 +24,11 @@ export function ModalAgenda({ isOpen, onClose, sala }: ModalAgendaProps) {
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
+
+  // --- CÁLCULO DOS TOTAIS ---
+  const total = reservas.length;
+  const aprovadas = reservas.filter(r => r.status === 'APROVADO').length;
+  const pendentes = reservas.filter(r => r.status === 'PENDENTE').length;
 
   const fetchAgenda = useCallback(async () => {
     if (!sala?.id) return;
@@ -90,24 +95,35 @@ export function ModalAgenda({ isOpen, onClose, sala }: ModalAgendaProps) {
 
         <div ref={scrollContainerRef} style={{ flex: 1, overflowY: 'auto', padding: '24px', backgroundColor: '#f8fafc', position: 'relative' }}>
           
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
-            <button 
-              onClick={() => setCurrentDate(new Date(year, month - 1, 1))} 
-              style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '5px' }}
-            >
-              <ChevronLeft size={28} strokeWidth={2.5} />
-            </button>
+          {/* NAVEGAÇÃO E RESUMO */}
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginBottom: '16px' }}>
+              <button onClick={() => setCurrentDate(new Date(year, month - 1, 1))} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}>
+                <ChevronLeft size={28} strokeWidth={2.5} />
+              </button>
+              <h3 style={{ margin: 0, fontWeight: 800, color: '#1e293b', fontSize: '1.3rem', textTransform: 'capitalize', textAlign: 'center', minWidth: '180px' }}>
+                {new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(currentDate)}
+              </h3>
+              <button onClick={() => setCurrentDate(new Date(year, month + 1, 1))} style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer' }}>
+                <ChevronRight size={28} strokeWidth={2.5} />
+              </button>
+            </div>
 
-            <h3 style={{ margin: 0, fontWeight: 800, color: '#1e293b', fontSize: '1.3rem', textTransform: 'capitalize', textAlign: 'center', minWidth: '180px' }}>
-              {new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(currentDate)}
-            </h3>
-
-            <button 
-              onClick={() => setCurrentDate(new Date(year, month + 1, 1))} 
-              style={{ background: 'none', border: 'none', color: '#475569', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '5px' }}
-            >
-              <ChevronRight size={28} strokeWidth={2.5} />
-            </button>
+            {/* BADGES DE RESUMO (RECUPERADOS) */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+              <div style={{ backgroundColor: '#fff', padding: '6px 14px', borderRadius: '100px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                <Users size={14} color="#64748b" />
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>Total: <strong>{total}</strong></span>
+              </div>
+              <div style={{ backgroundColor: '#ecfdf5', padding: '6px 14px', borderRadius: '100px', border: '1px solid #10b981', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle size={14} color="#10b981" />
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#065f46' }}>Aprovadas: <strong>{aprovadas}</strong></span>
+              </div>
+              <div style={{ backgroundColor: '#fff7ed', padding: '6px 14px', borderRadius: '100px', border: '1px solid #f59e0b', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={14} color="#f59e0b" />
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#9a3412' }}>Pendentes: <strong>{pendentes}</strong></span>
+              </div>
+            </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
@@ -122,45 +138,11 @@ export function ModalAgenda({ isOpen, onClose, sala }: ModalAgendaProps) {
               });
 
               return (
-                <div key={idx} style={{ 
-                  height: '130px', 
-                  borderRadius: '12px', 
-                  padding: '8px', 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  backgroundColor: dia ? '#fff' : 'transparent', 
-                  border: dia ? '1px solid #e2e8f0' : 'none',
-                  overflow: 'hidden' // Garante que nada saia do card do dia
-                }}>
+                <div key={idx} style={{ height: '130px', borderRadius: '12px', padding: '8px', display: 'flex', flexDirection: 'column', backgroundColor: dia ? '#fff' : 'transparent', border: dia ? '1px solid #e2e8f0' : 'none', overflow: 'hidden' }}>
                   {dia && <span style={{ fontWeight: 800, color: '#1e293b', fontSize: '12px', marginBottom: '4px' }}>{dia}</span>}
-                  
-                  {/* Container de Reservas com Rolagem */}
-                  <div className="custom-scrollbar" style={{ 
-                    display: 'flex', 
-                    flexDirection: 'column', 
-                    gap: '4px', 
-                    overflowY: 'auto', // Habilita o scroll vertical
-                    flex: 1, 
-                    paddingRight: '2px' // Espaço para a barra não cobrir o texto
-                  }}>
+                  <div className="custom-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: '4px', overflowY: 'auto', flex: 1, paddingRight: '2px' }}>
                     {dia && reservasDoDia.map(r => (
-                      <div 
-                        key={r.id} 
-                        onClick={(e) => handleReservaClick(e, r)}
-                        style={{ 
-                          color: '#fff', 
-                          padding: '4px 6px', 
-                          borderRadius: '4px', 
-                          fontSize: '8px', 
-                          fontWeight: 700, 
-                          whiteSpace: 'nowrap', 
-                          overflow: 'hidden', 
-                          textOverflow: 'ellipsis', 
-                          cursor: 'pointer', 
-                          flexShrink: 0, // Impede que o item seja esmagado
-                          backgroundColor: r.status === 'APROVADO' ? '#10b981' : '#f59e0b' 
-                        }}
-                      >
+                      <div key={r.id} onClick={(e) => handleReservaClick(e, r)} style={{ color: '#fff', padding: '4px 6px', borderRadius: '4px', fontSize: '8px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', flexShrink: 0, backgroundColor: r.status === 'APROVADO' ? '#10b981' : '#f59e0b' }}>
                         {new Date(r.start_at).getHours().toString().padStart(2, '0')}:00 • {r.status}
                       </div>
                     ))}
@@ -197,7 +179,6 @@ export function ModalAgenda({ isOpen, onClose, sala }: ModalAgendaProps) {
 
       <style>{`
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
       `}</style>
