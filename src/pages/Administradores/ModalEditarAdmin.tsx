@@ -24,8 +24,7 @@ interface ModalEditarAdminProps {
 }
 
 const formatCPF = (value: string): string => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length > 11) return numbers.slice(0, 11);
+  const numbers = value.replace(/\D/g, '').slice(0, 11);
   if (numbers.length <= 3) return numbers;
   if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
   if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
@@ -109,6 +108,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
     if (!formData.email.trim()) errors.email = 'Email é obrigatório';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Email inválido';
     if (!formData.identifier.trim()) errors.identifier = 'CPF é obrigatório';
+    else if (formData.identifier.replace(/\D/g, '').length !== 11) errors.identifier = 'CPF deve ter 11 dígitos';
     if (formData.password && formData.password.length < 8) errors.password = 'Senha deve ter no mínimo 8 caracteres';
     if (formData.unit_ids.length === 0) errors.unit_ids = 'Selecione pelo menos uma unidade';
     setValidationErrors(errors);
@@ -200,7 +200,7 @@ export function ModalEditarAdmin({ isOpen, onClose, admin, onSuccess, onDelete }
               </div>
               <div className="form-group">
                 <label>Data de Nascimento</label>
-                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} disabled={loading} />
+                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} max={new Date().toISOString().split('T')[0]} min="1900-01-01" disabled={loading} />
               </div>
             </div>
 

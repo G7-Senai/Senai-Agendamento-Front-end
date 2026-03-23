@@ -22,8 +22,7 @@ interface ModalNovoAdminProps {
 }
 
 const formatCPF = (value: string): string => {
-  const numbers = value.replace(/\D/g, '');
-  if (numbers.length > 11) return numbers.slice(0, 11);
+  const numbers = value.replace(/\D/g, '').slice(0, 11);
   if (numbers.length <= 3) return numbers;
   if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
   if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
@@ -86,6 +85,7 @@ export function ModalNovoAdmin({ isOpen, onClose, onSuccess }: ModalNovoAdminPro
     if (!formData.email.trim()) errors.email = 'Email é obrigatório';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errors.email = 'Email inválido';
     if (!formData.identifier.trim()) errors.identifier = 'CPF é obrigatório';
+    else if (formData.identifier.replace(/\D/g, '').length !== 11) errors.identifier = 'CPF deve ter 11 dígitos';
     if (!formData.password) errors.password = 'Senha é obrigatória';
     else if (formData.password.length < 8) errors.password = 'Senha deve ter no mínimo 8 caracteres';
     if (!formData.main_unit_id) errors.main_unit_id = 'Selecione uma unidade';
@@ -175,7 +175,7 @@ export function ModalNovoAdmin({ isOpen, onClose, onSuccess }: ModalNovoAdminPro
               </div>
               <div className="form-group">
                 <label>Data de Nascimento</label>
-                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} disabled={loading} />
+                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} max={new Date().toISOString().split('T')[0]} min="1900-01-01" disabled={loading} />
               </div>
             </div>
 

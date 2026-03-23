@@ -4,6 +4,19 @@ import './ModalDetalhesUsuarios.css';
 
 const STATUS_OPTIONS: UserStatus[] = ['ATIVO', 'INATIVO'];
 
+const formatCPFOrCNPJ = (value: string): string => {
+  const numbers = value.replace(/\D/g, '').slice(0, 14);
+  if (numbers.length <= 11) {
+    // Formata como CPF: 000.000.000-00
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9)}`;
+  }
+  // Formata como CNPJ: 00.000.000/0000-00
+  return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12)}`;
+};
+
 const ROLE_OPTIONS: { value: ApiUserRole; label: string }[] = [
   { value: 'EMPLOYEE', label: 'Funcionário' },
   { value: 'STUDENT', label: 'Aluno' },
@@ -141,7 +154,8 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const processedValue = name === 'identifier' ? formatCPFOrCNPJ(value) : value;
+    setFormData((prev) => ({ ...prev, [name]: processedValue }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
@@ -152,6 +166,8 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
       if (!formData.name.trim()) throw new Error('Nome é obrigatório.');
       if (!formData.email.trim()) throw new Error('E-mail é obrigatório.');
       if (!formData.identifier.trim()) throw new Error('Identificador (CPF/CNPJ) é obrigatório.');
+      const idDigits = formData.identifier.replace(/\D/g, '').length;
+      if (idDigits !== 11 && idDigits !== 14) throw new Error('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.');
       if (!formData.main_unit_id) throw new Error('Unidade Principal é obrigatória.');
       if (!usuario && !formData.password.trim()) throw new Error('Senha é obrigatória para novos usuários.');
 
@@ -231,11 +247,11 @@ export function ModalEditarUsuarios({ isOpen, onClose, usuario, onSave, onError,
             <div className="form-row">
               <div className="form-group">
                 <label>Identificador (CPF/CNPJ) *</label>
-                <input type="text" name="identifier" value={formData.identifier} onChange={handleInputChange} placeholder="000.000.000-00" disabled={isLoading} />
+                <input type="text" name="identifier" value={formData.identifier} onChange={handleInputChange} placeholder="CPF ou CNPJ" disabled={isLoading} />
               </div>
               <div className="form-group">
                 <label>Data de Nascimento</label>
-                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} disabled={isLoading} />
+                <input type="date" name="birthdate" value={formData.birthdate} onChange={handleInputChange} max={new Date().toISOString().split('T')[0]} min="1900-01-01" disabled={isLoading} />
               </div>
             </div>
             <div className="form-group full">
