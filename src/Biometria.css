@@ -1,0 +1,654 @@
+:root {
+  --bio-primario: #2563eb;
+  --bio-primario-escuro: #1d4ed8;
+  --bio-sucesso: #16a34a;
+  --bio-sucesso-claro: #dcfce7;
+  --bio-erro: #dc2626;
+  --bio-erro-claro: #fef2f2;
+  --bio-aviso: #d97706;
+  --bio-aviso-claro: #fffbeb;
+  --bio-texto: #111827;
+  --bio-texto-suave: #6b7280;
+  --bio-borda: #e5e7eb;
+  --bio-fundo: #f9fafb;
+  --bio-branco: #ffffff;
+  --bio-raio: 12px;
+  --bio-sombra: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.biometria-cadastro {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  min-height: 100vh;
+  background: var(--bio-fundo);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--bio-texto);
+}
+
+/* Indicador de etapas */
+.biometria-indicador-etapas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.biometria-indicador-etapas__etapa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.biometria-indicador-etapas__numero {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--bio-borda);
+  color: var(--bio-texto-suave);
+  transition: background 0.3s, color 0.3s;
+}
+
+.biometria-indicador-etapas__etapa--ativa .biometria-indicador-etapas__numero {
+  background: var(--bio-primario);
+  color: white;
+}
+
+.biometria-indicador-etapas__etapa--concluida .biometria-indicador-etapas__numero {
+  background: var(--bio-sucesso);
+  color: white;
+}
+
+.biometria-indicador-etapas__rotulo {
+  font-size: 11px;
+  color: var(--bio-texto-suave);
+  white-space: nowrap;
+}
+
+.biometria-indicador-etapas__etapa--ativa .biometria-indicador-etapas__rotulo {
+  color: var(--bio-primario);
+  font-weight: 600;
+}
+
+.biometria-indicador-etapas__linha {
+  width: 40px;
+  height: 2px;
+  background: var(--bio-borda);
+  margin-bottom: 18px;
+  transition: background 0.3s;
+}
+
+.biometria-indicador-etapas__linha--concluida {
+  background: var(--bio-sucesso);
+}
+
+/* Etapas */
+.biometria-etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeSlideIn 0.35s ease both;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.biometria-etapa__icone {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  color: var(--bio-primario);
+}
+
+.biometria-etapa__icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+.biometria-etapa__titulo {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+  color: var(--bio-texto);
+}
+
+.biometria-etapa__titulo--sucesso {
+  color: var(--bio-sucesso);
+}
+
+.biometria-etapa__subtitulo {
+  font-size: 15px;
+  color: var(--bio-texto-suave);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Requisitos */
+.biometria-requisitos {
+  background: var(--bio-branco);
+  border: 1px solid var(--bio-borda);
+  border-radius: var(--bio-raio);
+  padding: 20px;
+}
+
+.biometria-requisitos__titulo {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bio-texto-suave);
+  margin: 0 0 16px;
+}
+
+.biometria-requisitos__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.biometria-requisitos__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.biometria-requisitos__item-icone {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Aviso LGPD */
+.biometria-aviso-lgpd {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--bio-aviso-claro);
+  border: 1px solid #fcd34d;
+  border-radius: var(--bio-raio);
+  padding: 16px;
+}
+
+.biometria-aviso-lgpd__icone {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--bio-aviso);
+  margin-top: 1px;
+}
+
+.biometria-aviso-lgpd p {
+  margin: 0;
+  font-size: 13px;
+  color: #92400e;
+  line-height: 1.5;
+}
+
+/* Camera */
+.biometria-camera-carregando,
+.biometria-camera-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.biometria-camera-erro__icone {
+  font-size: 48px;
+}
+
+/* Progresso */
+.biometria-progresso {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.biometria-progresso__ponto {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--bio-borda);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bio-texto-suave);
+  background: var(--bio-branco);
+  transition: border-color 0.3s, transform 0.2s;
+}
+
+.biometria-progresso__ponto--ativo {
+  border-color: var(--bio-primario);
+  color: var(--bio-primario);
+  transform: scale(1.1);
+}
+
+.biometria-progresso__ponto--concluido {
+  border-color: var(--bio-sucesso);
+}
+
+.biometria-progresso__ponto--concluido img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Container câmera */
+.biometria-camera-container {
+  position: relative;
+  border-radius: var(--bio-raio);
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 3 / 4;
+  max-height: 400px;
+}
+
+.biometria-video-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.biometria-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Guia rosto */
+.biometria-guia-rosto {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.biometria-guia-rosto__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.biometria-guia-rosto__elipse {
+  animation: pulsar-borda 2s ease-in-out infinite;
+}
+
+@keyframes pulsar-borda {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.5; }
+}
+
+.biometria-camera-dica {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: white;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 8px;
+  backdrop-filter: blur(4px);
+}
+
+/* Preview */
+.biometria-preview {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.biometria-preview__imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.biometria-preview__legenda {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  text-align: center;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Grade de fotos */
+.biometria-grade-fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  background: #111;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.biometria-grade-fotos__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.biometria-grade-fotos__item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Ações */
+.biometria-acoes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.biometria-acoes--preview {
+  display: flex;
+  gap: 12px;
+}
+
+.biometria-mensagem-erro {
+  background: var(--bio-erro-claro);
+  color: var(--bio-erro);
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Botões */
+.biometria-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s, transform 0.1s, opacity 0.2s;
+}
+
+.biometria-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.biometria-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.biometria-btn--primario {
+  background: var(--bio-primario);
+  color: white;
+}
+
+.biometria-btn--primario:hover:not(:disabled) {
+  background: var(--bio-primario-escuro);
+}
+
+.biometria-btn--secundario {
+  background: var(--bio-branco);
+  color: var(--bio-texto);
+  border: 1.5px solid var(--bio-borda);
+}
+
+.biometria-btn--secundario:hover:not(:disabled) {
+  background: var(--bio-fundo);
+}
+
+.biometria-btn--completo {
+  width: 100%;
+}
+
+.biometria-btn--recapturar {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.biometria-btn--recapturar:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.biometria-btn--capturar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: white;
+  border: 4px solid var(--bio-borda);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.biometria-btn--capturar:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.biometria-btn--capturar:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.biometria-btn__capturar-interno {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--bio-primario);
+  margin: auto;
+}
+
+/* Checkmark animado */
+.biometria-checkmark {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+}
+
+.biometria-checkmark__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.biometria-checkmark__circulo {
+  stroke: var(--bio-sucesso);
+  stroke-width: 2;
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-miterlimit: 10;
+  fill: none;
+  transform-origin: center;
+}
+
+.biometria-checkmark--animado .biometria-checkmark__circulo {
+  animation: tracar-circulo 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.biometria-checkmark__check {
+  stroke: var(--bio-sucesso);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  fill: none;
+}
+
+.biometria-checkmark--animado .biometria-checkmark__check {
+  animation: tracar-check 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+}
+
+@keyframes tracar-circulo {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tracar-check {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Card de status */
+.biometria-card-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bio-sucesso-claro);
+  border: 1px solid #86efac;
+  border-radius: var(--bio-raio);
+  padding: 16px 20px;
+}
+
+.biometria-card-status__indicador {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.biometria-card-status__indicador--ativo {
+  background: var(--bio-sucesso);
+  animation: pulsar-ponto 2s ease-in-out infinite;
+}
+
+@keyframes pulsar-ponto {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.1); }
+}
+
+.biometria-card-status__conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.biometria-card-status__rotulo {
+  font-size: 12px;
+  color: var(--bio-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.biometria-card-status__valor {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bio-sucesso);
+}
+
+.biometria-card-status__icone {
+  width: 28px;
+  height: 28px;
+  stroke: var(--bio-sucesso);
+  flex-shrink: 0;
+}
+
+/* Info sucesso */
+.biometria-info-sucesso {
+  background: var(--bio-branco);
+  border: 1px solid var(--bio-borda);
+  border-radius: var(--bio-raio);
+  padding: 20px;
+}
+
+.biometria-info-sucesso h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bio-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 12px;
+}
+
+.biometria-info-sucesso ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.biometria-info-sucesso li {
+  font-size: 14px;
+  padding-left: 20px;
+  position: relative;
+  color: var(--bio-texto);
+  line-height: 1.5;
+}
+
+.biometria-info-sucesso li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--bio-primario);
+  font-weight: 700;
+}
+
+/* Spinner */
+.biometria-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.biometria-spinner--grande {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+  border-color: var(--bio-borda);
+  border-top-color: var(--bio-primario);
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 480px) {
+  .biometria-cadastro {
+    padding: 16px 12px;
+  }
+
+  .biometria-camera-container {
+    border-radius: 0;
+    margin: 0 -12px;
+  }
+}

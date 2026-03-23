@@ -74,11 +74,9 @@ export function Sidebar(): React.JSX.Element {
       { label: 'Minhas Salas', path: '/salas', icon: 'fa-door-open' },
     ],
     aluno: [
-      { label: 'Início', path: '/dashboard', icon: 'fa-house' },
       { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
     ],
     user: [
-      { label: 'Início', path: '/dashboard', icon: 'fa-house' },
       { label: 'Reservar', path: '/reservas', icon: 'fa-calendar-plus' },
     ],
   };
