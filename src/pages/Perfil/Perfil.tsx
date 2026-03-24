@@ -289,7 +289,7 @@ export function Perfil() {
               <p className="pf-bio-hint">
                 Cadastre sua biometria facial para acesso rápido e seguro às salas reservadas.
               </p>
-              <button className="pf-bio-btn" onClick={() => alert('Em desenvolvimento')}>
+              <button className="pf-bio-btn" onClick={() => navigate('/perfil/biometria')}>
                 <i className="fa-solid fa-fingerprint" />
                 Cadastrar Biometria Facial
                 <i className="fa-solid fa-chevron-right" />
