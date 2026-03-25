@@ -7,10 +7,23 @@ export interface RespostaCadastroBiometria {
   message: string;
 }
 
+const DEV_SIMULACAO = import.meta.env.DEV;
+
+function getHeaders(): Record<string, string> {
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  };
+}
+
 export async function verificarConsentimentoLGPD(): Promise<RespostaConsentimentoLGPD> {
+  if (DEV_SIMULACAO) {
+    return { accepted: true };
+  }
+
   const resposta = await fetch("/api/lgpd/consent/status", {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: getHeaders(),
   });
 
   if (!resposta.ok) {
@@ -27,9 +40,14 @@ export async function cadastrarBiometria(
     throw new Error("São necessárias exatamente 3 fotos para o cadastro.");
   }
 
+  if (DEV_SIMULACAO) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return { success: true, message: "Biometria cadastrada com sucesso (simulação)." };
+  }
+
   const resposta = await fetch("/api/biometric/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getHeaders(),
     body: JSON.stringify({ images: fotosBase64 }),
   });
 

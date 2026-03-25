@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { useCameraBiometrica } from '../../hooks/UseCameraBiometrica';
+import { useCameraBiometrica, FotoCapturada } from '../../hooks/UseCameraBiometrica';
 import './Biometria.css';
 
 interface Props {
   onConcluir: (fotos: string[]) => void;
   onVoltar: () => void;
 }
+
+const DEV_SIMULACAO = import.meta.env.DEV;
 
 export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
   const {
@@ -19,6 +21,7 @@ export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
     iniciarCamera,
     pararCamera,
     capturarFoto,
+    simularFoto,
     recapturarFoto,
   } = useCameraBiometrica();
 
@@ -27,16 +30,12 @@ export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
     return () => pararCamera();
   }, [iniciarCamera, pararCamera]);
 
-  const handleCapturar = () => {
-    capturarFoto();
-  };
-
   const handleConcluir = () => {
-    const base64Fotos = fotos.map(f => f.dataUrl);
-    onConcluir(base64Fotos);
+    const fotosBase64 = fotos.filter((f): f is FotoCapturada => f !== null).map((f) => f.dataUrl);
+    onConcluir(fotosBase64);
   };
 
-  const podeCapturar = statusCamera === "ativa" && rostoDetectado;
+  const podeCapturar = statusCamera === 'ativa' && rostoDetectado;
 
   return (
     <div className="biometria-content">
@@ -45,14 +44,11 @@ export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
         Foto {indiceAtual + 1} de 3
       </p>
 
-      <div className="biometria-camera-box" style={{ border: rostoDetectado ? '3px solid #00c853' : '3px solid #f44336' }}>
-        <video
-          ref={videoRef}
-          className="biometria-video"
-          autoPlay
-          playsInline
-          muted
-        />
+      <div
+        className="biometria-camera-box"
+        style={{ border: rostoDetectado ? '3px solid #00c853' : '3px solid #f44336' }}
+      >
+        <video ref={videoRef} className="biometria-video" autoPlay playsInline muted />
         <div className="biometria-guia-retangulo" />
       </div>
 
@@ -62,7 +58,7 @@ export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
           <li>Centralize seu rosto no guia azul</li>
           <li>Remova óculos e acessórios</li>
           <li>Mantenha expressão neutra</li>
-          <li>{rostoDetectado ? "✅ Rosto detectado" : "⏳ Posicione o rosto corretamente"}</li>
+          <li>{rostoDetectado ? '✅ Rosto detectado' : '⏳ Posicione o rosto corretamente'}</li>
         </ul>
       </div>
 
@@ -70,11 +66,31 @@ export function EtapaCaptura({ onConcluir, onVoltar }: Props) {
 
       <button
         className={`biometria-capturar-btn ${podeCapturar ? 'ativo' : ''}`}
-        onClick={handleCapturar}
+        onClick={capturarFoto}
         disabled={!podeCapturar}
       >
         📸 Capturar Foto {indiceAtual + 1}/3
       </button>
+
+      {DEV_SIMULACAO && (
+        <button
+          onClick={simularFoto}
+          style={{
+            marginTop: '8px',
+            width: '100%',
+            padding: '10px',
+            background: '#f59e0b',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '8px',
+            fontWeight: 600,
+            cursor: 'pointer',
+            fontSize: '14px',
+          }}
+        >
+          ⚡ Simular Foto {indiceAtual + 1}/3 (dev)
+        </button>
+      )}
 
       {todasCapturadas && (
         <button

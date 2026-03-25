@@ -24,8 +24,9 @@ export function CadastroBiometria() {
     try {
       await cadastrarBiometria(fotosBase64);
       setEtapa(3);
-    } catch (err: any) {
-      setErroEnvio(err.message || 'Erro ao enviar biometria. Tente novamente.');
+    } catch (err) {
+      const mensagem = err instanceof Error ? err.message : 'Erro ao enviar biometria. Tente novamente.';
+      setErroEnvio(mensagem);
     } finally {
       setEnviando(false);
     }
