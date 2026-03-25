@@ -8,7 +8,8 @@ import styles from './ModalAgenda.module.css';
 interface Reserva {
   id: string;
   title?: string;
-  start_at: string; 
+  start_at: string;
+  end_at: string;
   status: 'PENDENTE' | 'APROVADO' | 'REJEITADO';
   user_name: string;
 }
@@ -162,7 +163,7 @@ export function ModalAgenda({ isOpen, onClose, sala }: ModalAgendaProps) {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
                   <FaClock color="#94a3b8" size={10} />
-                  <span>{formatHour(selectedReserva.start_at)}h</span>
+                  <span>{formatHour(selectedReserva.start_at)} – {formatHour(selectedReserva.end_at)}</span>
                 </div>
               </div>
             </div>

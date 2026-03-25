@@ -226,11 +226,6 @@ export function Salas(): React.JSX.Element {
           </div>
         </div>
       )}
-      <ModalAgenda 
-        isOpen={isModalAgendaOpen} 
-        onClose={() => setIsModalAgendaOpen(false)} 
-        sala={salaParaAgenda} 
-      />
     </div>
   );
 }
