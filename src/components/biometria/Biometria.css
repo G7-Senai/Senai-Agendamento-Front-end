@@ -10,16 +10,13 @@
 }
 
 .biometria-header {
-  background: #00458E;           /* Azul escuro SENAI - igual à sidebar */
+  background: #00458E;
   color: white;
   padding: 16px 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
 }
 
 .biometria-voltar-btn {
