@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Sidebar } from '../../components/Sidebar';
 import { useAuth } from '../../contexts/AuthContext';
+import { verificarConsentimentoLGPD, revogarConsentimentoLGPD } from '../../hooks/ServicoBiometria';
 import './Perfil.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -206,13 +207,34 @@ export function Perfil() {
   const [error, setError]         = useState('');
   const [activeTab, setActiveTab] = useState<'ativas' | 'historico'>('ativas');
   const [qrBooking, setQrBooking] = useState<Booking | null>(null);
+  const [consentimentoAtivo, setConsentimentoAtivo] = useState<boolean | null>(null);
+  const [revogando, setRevogando] = useState(false);
+  const [erroRevogacao, setErroRevogacao] = useState<string | null>(null);
 
   useEffect(() => {
     fetchBookings()
       .then(setBookings)
       .catch(() => setError('Erro ao carregar reservas. Tente novamente.'))
       .finally(() => setLoading(false));
+
+    verificarConsentimentoLGPD()
+      .then(({ accepted }) => setConsentimentoAtivo(accepted))
+      .catch(() => setConsentimentoAtivo(false));
   }, []);
+
+  const handleRevogarConsentimento = async () => {
+    if (!window.confirm('Tem certeza que deseja revogar o consentimento LGPD? Seus dados biométricos serão removidos.')) return;
+    setRevogando(true);
+    setErroRevogacao(null);
+    try {
+      await revogarConsentimentoLGPD();
+      setConsentimentoAtivo(false);
+    } catch (err) {
+      setErroRevogacao(err instanceof Error ? err.message : 'Erro ao revogar consentimento. Tente novamente.');
+    } finally {
+      setRevogando(false);
+    }
+  };
 
   const reservasAtivas = bookings.filter(b => isUpcoming(b.date) && b.status !== 'REJEITADO');
   const reservaAtiva   = reservasAtivas.find(b => b.status === 'APROVADO') ?? reservasAtivas[0] ?? null;
@@ -283,17 +305,35 @@ export function Perfil() {
                 <div className="pf-bio-icon"><i className="fa-solid fa-fingerprint" /></div>
                 <div>
                   <strong className="pf-bio-title">Biometria Facial</strong>
-                  <span className="pf-bio-status">Não cadastrada</span>
+                  <span className="pf-bio-status">
+                    {consentimentoAtivo === null ? 'Verificando...' : consentimentoAtivo ? 'Consentimento ativo' : 'Não cadastrada'}
+                  </span>
                 </div>
               </div>
               <p className="pf-bio-hint">
-                Cadastre sua biometria facial para acesso rápido e seguro às salas reservadas.
+                {consentimentoAtivo
+                  ? 'Seu consentimento LGPD está ativo. Você pode revogar o consentimento e remover seus dados biométricos.'
+                  : 'Cadastre sua biometria facial para acesso rápido e seguro às salas reservadas.'}
               </p>
-              <button className="pf-bio-btn" onClick={() => navigate('/perfil/biometria')}>
+              <button className="pf-bio-btn" onClick={() => navigate('/perfil/biometria')} disabled={consentimentoAtivo === null}>
                 <i className="fa-solid fa-fingerprint" />
-                Cadastrar Biometria Facial
+                {consentimentoAtivo ? 'Recadastrar Biometria' : 'Cadastrar Biometria Facial'}
                 <i className="fa-solid fa-chevron-right" />
               </button>
+              {consentimentoAtivo && (
+                <button
+                  className="pf-bio-btn"
+                  style={{ marginTop: '8px', background: '#dc2626', borderColor: '#dc2626' }}
+                  disabled={revogando}
+                  onClick={handleRevogarConsentimento}
+                >
+                  <i className={`fa-solid ${revogando ? 'fa-spinner fa-spin' : 'fa-trash-can'}`} />
+                  {revogando ? 'Revogando...' : 'Revogar Consentimento LGPD'}
+                </button>
+              )}
+              {erroRevogacao && (
+                <p style={{ marginTop: '8px', fontSize: '13px', color: '#dc2626' }}>{erroRevogacao}</p>
+              )}
             </div>
 
             <button className="pf-nova-reserva-btn" onClick={() => navigate('/reservas')}>

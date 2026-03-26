@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sidebar } from '../../components/Sidebar';
-import { cadastrarBiometria } from '../../hooks/ServicoBiometria';
+import { cadastrarBiometria, verificarConsentimentoLGPD } from '../../hooks/ServicoBiometria';
 import { EtapaOrientacoes } from './EtapaOrientacoes';
 import { EtapaCaptura } from './EtapaCaptura';
 import { EtapaConclusao } from './EtapaConclusao';
@@ -14,6 +14,18 @@ export function CadastroBiometria() {
   const [etapa, setEtapa] = useState<Etapa>(1);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+  const [verificandoConsent, setVerificandoConsent] = useState(true);
+
+  useEffect(() => {
+    verificarConsentimentoLGPD()
+      .then(({ accepted }) => {
+        if (accepted) setEtapa(2);
+      })
+      .catch(() => {
+        // Em caso de erro, mantém na etapa 1 (abordagem conservadora)
+      })
+      .finally(() => setVerificandoConsent(false));
+  }, []);
 
   const handleProximaEtapa = () => setEtapa((prev) => (prev < 3 ? (prev + 1) as Etapa : prev));
 
@@ -41,6 +53,20 @@ export function CadastroBiometria() {
   };
 
   const handleVoltarPerfil = () => navigate('/perfil');
+
+  if (verificandoConsent) {
+    return (
+      <div className="pf-layout">
+        <Sidebar />
+        <main className="pf-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ textAlign: 'center', padding: '40px' }}>
+            <div className="biometria-spinner biometria-spinner--grande" />
+            <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>Verificando consentimento LGPD...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="pf-layout">
