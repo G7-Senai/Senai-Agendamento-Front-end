@@ -13,6 +13,7 @@ const ROLE_LABELS: Record<string, string> = { SUPERADMIN: 'Super Admin', ADMIN: 
 interface CurrentUserInfo {
   role: string | null;
   main_unit_id: string | null;
+  adminUnitIds: string[];
 }
 
 interface Toast {
@@ -25,8 +26,8 @@ const getCurrentUserInfo = (): CurrentUserInfo | null => {
     const token = localStorage.getItem('accessToken');
     if (!token) return null;
     const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))) as { role?: string; main_unit_id?: string };
-    return { role: payload.role ?? null, main_unit_id: payload.main_unit_id ?? null };
+    const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))) as { role?: string; main_unit_id?: string; adminUnitIds?: string[] };
+    return { role: payload.role ?? null, main_unit_id: payload.main_unit_id ?? null, adminUnitIds: payload.adminUnitIds ?? [] };
   } catch { return null; }
 };
 
@@ -97,8 +98,8 @@ export function Usuarios(): React.JSX.Element {
         const currentUser = getCurrentUserInfo();
         if (!currentUser) return list;
         if (currentUser.role === 'SUPERADMIN') return list;
-        if (currentUser.role === 'ADMIN' && currentUser.main_unit_id) {
-          return list.filter((u) => u.main_unit_id === currentUser.main_unit_id);
+        if (currentUser.role === 'ADMIN' && currentUser.adminUnitIds.length > 0) {
+          return list.filter((u) => currentUser.adminUnitIds.includes(u.main_unit_id));
         }
         return list;
       };
@@ -130,29 +131,38 @@ export function Usuarios(): React.JSX.Element {
     if (currentUser?.role === 'SUPERADMIN') return true;
     if (currentUser?.role === 'ADMIN') {
       if (targetUser.role === 'ADMIN' || targetUser.role === 'SUPERADMIN') return false;
-      return targetUser.main_unit_id === currentUser.main_unit_id;
+      return !!targetUser.main_unit_id && currentUser.adminUnitIds.includes(targetUser.main_unit_id);
     }
     return false;
   };
 
-  const handleDeactivate = (user: AppUser): void => {
-    if (!canDeactivateUser(user)) { showToast('Você não tem permissão para desativar este usuário.', 'error'); return; }
-    if (window.confirm(`Tem certeza que deseja desativar ${user.name}? Esta ação não pode ser desfeita.`)) {
-      deactivateUser(user);
+  const handleToggleStatus = (user: AppUser): void => {
+    if (!canDeactivateUser(user)) { showToast('Você não tem permissão para alterar o status deste usuário.', 'error'); return; }
+    const isActive = user.status === 'ATIVO';
+    const action = isActive ? 'desativar' : 'reativar';
+    if (window.confirm(`Tem certeza que deseja ${action} ${user.name}?`)) {
+      toggleUserStatus(user);
     }
   };
 
-  const deactivateUser = async (user: AppUser): Promise<void> => {
+  const toggleUserStatus = async (user: AppUser): Promise<void> => {
+    const isActive = user.status === 'ATIVO';
+    const newStatus = isActive ? 'INATIVO' : 'ATIVO';
     try {
-      const response = await fetch(`/api/users/deactivate/${user.id}`, {
+      const url = isActive
+        ? `/api/users/deactivate/${user.id}`
+        : `/api/users/update/${user.id}`;
+      const options: RequestInit = {
         method: 'PATCH',
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      });
-      if (!response.ok) throw new Error('Falha ao desativar usuário.');
-      setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, status: 'INATIVO' } : u));
-      setErrorMessage(''); showToast('Usuário desativado com sucesso.');
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
+        ...(isActive ? {} : { body: JSON.stringify({ status: newStatus }) }),
+      };
+      const response = await fetch(url, options);
+      if (!response.ok) throw new Error(`Falha ao ${isActive ? 'desativar' : 'reativar'} usuário.`);
+      setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, status: newStatus } : u));
+      setErrorMessage(''); showToast(`Usuário ${isActive ? 'desativado' : 'reativado'} com sucesso.`);
     } catch (error) {
-      const message = (error as Error).message ?? 'Erro ao desativar usuário.';
+      const message = (error as Error).message ?? 'Erro ao alterar status do usuário.';
       setErrorMessage(message); showToast(message, 'error');
     }
   };
@@ -252,9 +262,9 @@ export function Usuarios(): React.JSX.Element {
                       <i className="fa-regular fa-pen-to-square action-btn" title="Editar"
                         onClick={() => { setSelectedUser(user); setIsEditOpen(true); setIsDetailsOpen(false); }}></i>
                       <i
-                        className={`fa-regular fa-ban action-btn delete ${!canDeactivateUser(user) ? 'disabled' : ''}`}
-                        title={canDeactivateUser(user) ? 'Desativar' : 'Você não tem permissão para desativar este usuário'}
-                        onClick={() => canDeactivateUser(user) && handleDeactivate(user)}
+                        className={`fa-regular ${user.status === 'ATIVO' ? 'fa-ban action-btn delete' : 'fa-circle-check action-btn'} ${!canDeactivateUser(user) ? 'disabled' : ''}`}
+                        title={!canDeactivateUser(user) ? 'Sem permissão' : user.status === 'ATIVO' ? 'Desativar' : 'Reativar'}
+                        onClick={() => canDeactivateUser(user) && handleToggleStatus(user)}
                         style={{ cursor: canDeactivateUser(user) ? 'pointer' : 'not-allowed', opacity: canDeactivateUser(user) ? 1 : 0.5 }}
                       ></i>
                     </td>
