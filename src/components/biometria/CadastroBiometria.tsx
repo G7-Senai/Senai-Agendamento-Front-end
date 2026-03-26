@@ -12,6 +12,7 @@ type Etapa = 1 | 2 | 3;
 export function CadastroBiometria() {
   const navigate = useNavigate();
   const [etapa, setEtapa] = useState<Etapa>(1);
+  const [etapaMinima, setEtapaMinima] = useState<Etapa>(1);
   const [enviando, setEnviando] = useState(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const [verificandoConsent, setVerificandoConsent] = useState(true);
@@ -19,7 +20,10 @@ export function CadastroBiometria() {
   useEffect(() => {
     verificarConsentimentoLGPD()
       .then(({ accepted }) => {
-        if (accepted) setEtapa(2);
+        if (accepted) {
+          setEtapaMinima(2);
+          setEtapa(2);
+        }
       })
       .catch(() => {
         // Em caso de erro, mantém na etapa 1 (abordagem conservadora)
@@ -45,7 +49,7 @@ export function CadastroBiometria() {
   };
 
   const handleVoltar = () => {
-    if (etapa > 1) {
+    if (etapa > etapaMinima) {
       setEtapa((prev) => (prev - 1) as Etapa);
     } else {
       navigate('/perfil');
@@ -100,7 +104,7 @@ export function CadastroBiometria() {
 
         <div className="biometria-content">
           {etapa === 1 && (
-            <EtapaOrientacoes onContinuar={handleProximaEtapa} onVoltar={handleVoltar} />
+            <EtapaOrientacoes onContinuar={handleProximaEtapa} />
           )}
           {etapa === 2 && (
             <EtapaCaptura onConcluir={handleFotosCapturadas} onVoltar={handleVoltar} />

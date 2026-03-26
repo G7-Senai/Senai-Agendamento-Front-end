@@ -17,8 +17,8 @@ export function EtapaOrientacoes({ onContinuar }: Props) {
     try {
       await registrarConsentimentoLGPD({ version: LGPD_CONSENT_VERSION, accepted: true });
       onContinuar();
-    } catch {
-      setErro('Erro ao registrar consentimento. Tente novamente.');
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao registrar consentimento. Tente novamente.');
     } finally {
       setCarregando(false);
     }
