@@ -50,6 +50,7 @@ export const authService = {
     const adminUnits = payload.adminUnits ?? [];
 
     return {
+      id: payload.id,
       token: data.accessToken,
       role,
       nome: payload.name,

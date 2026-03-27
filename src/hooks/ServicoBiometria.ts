@@ -9,9 +9,6 @@ export interface RespostaCadastroBiometria {
   message: string;
 }
 
-const DEV_SIMULACAO = import.meta.env.DEV;
-let _devConsentAccepted = false;
-
 function getHeaders(): Record<string, string> {
   return {
     "Content-Type": "application/json",
@@ -19,12 +16,16 @@ function getHeaders(): Record<string, string> {
   };
 }
 
-export async function verificarConsentimentoLGPD(): Promise<RespostaConsentimentoLGPD> {
-  if (DEV_SIMULACAO) {
-    return { accepted: _devConsentAccepted };
-  }
+function getUserId(): string {
+  const id = localStorage.getItem("userId");
+  if (!id) throw new Error("Usuário não autenticado.");
+  return id;
+}
 
-  const resposta = await fetch("/api/lgpd/consent/status", {
+export async function verificarConsentimentoLGPD(): Promise<RespostaConsentimentoLGPD> {
+  const userId = getUserId();
+
+  const resposta = await fetch(`/api/users/${userId}`, {
     method: "GET",
     headers: getHeaders(),
   });
@@ -33,7 +34,8 @@ export async function verificarConsentimentoLGPD(): Promise<RespostaConsentiment
     throw new Error(`Erro ao verificar consentimento LGPD: ${resposta.status}`);
   }
 
-  return resposta.json();
+  const user = await resposta.json();
+  return { accepted: user.consent_given_at !== null && user.consent_given_at !== undefined };
 }
 
 export async function cadastrarBiometria(
@@ -43,45 +45,21 @@ export async function cadastrarBiometria(
     throw new Error("São necessárias exatamente 3 fotos para o cadastro.");
   }
 
-  if (DEV_SIMULACAO) {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    return { success: true, message: "Biometria cadastrada com sucesso (simulação)." };
-  }
-
-  const resposta = await fetch("/api/biometric/register", {
-    method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify({ images: fotosBase64 }),
-  });
-
-  if (!resposta.ok) {
-    let mensagemErro = "Erro ao registrar biometria.";
-    try {
-      const dadosErro = await resposta.json();
-      mensagemErro = dadosErro.message || mensagemErro;
-    } catch {
-      // usa mensagem padrão
-    }
-    throw new Error(mensagemErro);
-  }
-
-  return resposta.json();
+  // Biometria ainda não implementada no backend (Sprint 5)
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  return { success: true, message: "Biometria cadastrada com sucesso (simulação)." };
 }
 
-export async function registrarConsentimentoLGPD(dados: {
+export async function registrarConsentimentoLGPD(_dados: {
   version: string;
   accepted: boolean;
 }): Promise<void> {
-  if (DEV_SIMULACAO) {
-    _devConsentAccepted = true;
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return;
-  }
+  const userId = getUserId();
 
-  const resposta = await fetch("/api/lgpd/consent", {
-    method: "POST",
+  const resposta = await fetch(`/api/users/update/${userId}`, {
+    method: "PATCH",
     headers: getHeaders(),
-    body: JSON.stringify(dados),
+    body: JSON.stringify({ consent_given_at: new Date().toISOString() }),
   });
 
   if (!resposta.ok) {
@@ -97,15 +75,12 @@ export async function registrarConsentimentoLGPD(dados: {
 }
 
 export async function revogarConsentimentoLGPD(): Promise<void> {
-  if (DEV_SIMULACAO) {
-    _devConsentAccepted = false;
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return;
-  }
+  const userId = getUserId();
 
-  const resposta = await fetch("/api/lgpd/consent/revoke", {
-    method: "DELETE",
+  const resposta = await fetch(`/api/users/update/${userId}`, {
+    method: "PATCH",
     headers: getHeaders(),
+    body: JSON.stringify({ consent_given_at: null }),
   });
 
   if (!resposta.ok) {
