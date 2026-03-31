@@ -278,14 +278,36 @@
     border-radius: 4px;
 }
 
+.action-btn.view {
+    color: #155DFC;
+}
+
 .action-btn:hover {
     background: #F3F4F6;
     color: #00458E;
 }
 
+.action-btn.view:hover {
+    background: #DBEAFE;
+    color: #155DFC;
+}
+
+.action-btn.delete {
+    color: #E7000B;
+}
+
 .action-btn.delete:hover {
     background: #FEE2E2;
-    color: #DC2626;
+    color: #E7000B;
+}
+
+.action-btn.reactivate {
+    color: #16A34A;
+}
+
+.action-btn.reactivate:hover {
+    background: #DCFCE7;
+    color: #16A34A;
 }
 
 /* PAGINATION */

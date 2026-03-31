@@ -22,6 +22,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Reservas } from './pages/Reservas/Reservas';
 import { Perfil } from './pages/Perfil/Perfil';
+import { CadastroBiometria } from './components/biometria/CadastroBiometria';
 
 function App(): React.JSX.Element {
   return (
@@ -42,6 +43,9 @@ function App(): React.JSX.Element {
             } />
             <Route path="/perfil" element={
               <ProtectedRoute><Perfil /></ProtectedRoute>
+            } />
+            <Route path="/perfil/biometria" element={
+              <ProtectedRoute><CadastroBiometria /></ProtectedRoute>
             } />
             <Route path="/usuarios" element={
               <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Usuarios /></ProtectedRoute>

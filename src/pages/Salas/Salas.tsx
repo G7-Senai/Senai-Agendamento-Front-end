@@ -4,6 +4,8 @@ import { ModalNovaSala } from './ModalNovaSala';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Sala, SalaStatus, SalaPayload, AdminUnit } from '../../types';
 import './Salas.css';
+import { FaCalendarAlt } from 'react-icons/fa';
+import { ModalAgenda } from './ModalAgenda';
 
 const STATUS_OPTIONS: SalaStatus[] = ['ATIVO', 'INATIVO', 'MANUTENCAO'];
 const STATUS_LABELS: Record<SalaStatus, string> = { ATIVO: 'Ativo', INATIVO: 'Inativo', MANUTENCAO: 'Manutenção' };
@@ -25,6 +27,8 @@ export function Salas(): React.JSX.Element {
   const [selectedSala, setSelectedSala] = useState<Sala | null>(null);
   const [confirmDeactivate, setConfirmDeactivate] = useState<Sala | null>(null);
   const totalPages = Math.ceil(total / limit);
+  const [isModalAgendaOpen, setIsModalAgendaOpen] = useState<boolean>(false);
+  const [salaParaAgenda, setSalaParaAgenda] = useState<Sala | null>(null);
 
   const authHeader = (): Record<string, string> => ({
     'Content-Type': 'application/json',
@@ -168,6 +172,16 @@ export function Salas(): React.JSX.Element {
                       </td>
                       <td>{sala.maintenance_time > 0 ? `${sala.maintenance_time} min` : '—'}</td>
                       <td className="actions-cell">
+                        <button
+                          className="action-btn-icon"
+                          title="Ver Agenda"
+                          onClick={() => {
+                            setSalaParaAgenda(sala);
+                            setIsModalAgendaOpen(true);
+                          }}
+                        >
+                          <FaCalendarAlt />
+                        </button>
                         <button className="action-btn-icon" title="Editar" onClick={() => { setSelectedSala(sala); setIsModalOpen(true); }}>
                           <i className="fa-regular fa-pen-to-square"></i>
                         </button>
@@ -195,6 +209,7 @@ export function Salas(): React.JSX.Element {
       </main>
 
       <ModalNovaSala isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} sala={selectedSala} onSave={handleSave} />
+      <ModalAgenda isOpen={isModalAgendaOpen} onClose={() => setIsModalAgendaOpen(false)} sala={salaParaAgenda} />
 
       {confirmDeactivate && (
         <div className="modal-overlay">
