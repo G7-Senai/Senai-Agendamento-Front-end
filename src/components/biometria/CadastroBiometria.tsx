@@ -33,12 +33,12 @@ export function CadastroBiometria() {
 
   const handleProximaEtapa = () => setEtapa((prev) => (prev < 3 ? (prev + 1) as Etapa : prev));
 
-  const handleFotosCapturadas = async (fotosBase64: string[]) => {
+  const handleFotoCapturada = async (fotoBase64: string) => {
     setEnviando(true);
     setErroEnvio(null);
 
     try {
-      await cadastrarBiometria(fotosBase64);
+      await cadastrarBiometria(fotoBase64);
       setEtapa(3);
     } catch (err) {
       const mensagem = err instanceof Error ? err.message : 'Erro ao enviar biometria. Tente novamente.';
@@ -107,7 +107,7 @@ export function CadastroBiometria() {
             <EtapaOrientacoes onContinuar={handleProximaEtapa} />
           )}
           {etapa === 2 && (
-            <EtapaCaptura onConcluir={handleFotosCapturadas} onVoltar={handleVoltar} />
+            <EtapaCaptura onConcluir={handleFotoCapturada} onVoltar={handleVoltar} />
           )}
           {etapa === 3 && <EtapaConclusao onVoltarPerfil={handleVoltarPerfil} />}
 

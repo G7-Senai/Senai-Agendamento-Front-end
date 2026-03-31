@@ -74,7 +74,7 @@ export function EtapaOrientacoes({ onContinuar }: Props) {
           <li>Remova óculos, bonés e acessórios</li>
           <li>Posicione-se em local bem iluminado</li>
           <li>Mantenha o rosto centralizado na câmera</li>
-          <li>Serão capturadas 3 fotos do seu rosto</li>
+          <li>Será capturada 1 foto do seu rosto</li>
         </ul>
       </div>
 

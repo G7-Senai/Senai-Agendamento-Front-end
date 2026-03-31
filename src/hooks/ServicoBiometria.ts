@@ -19,6 +19,17 @@ function getHeaders(): Record<string, string> {
   };
 }
 
+function getUserIdFromToken(): string | null {
+  const token = localStorage.getItem("accessToken");
+  if (!token) return null;
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return payload.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function verificarConsentimentoLGPD(): Promise<RespostaConsentimentoLGPD> {
   if (DEV_SIMULACAO) {
     return { accepted: _devConsentAccepted };
@@ -37,10 +48,10 @@ export async function verificarConsentimentoLGPD(): Promise<RespostaConsentiment
 }
 
 export async function cadastrarBiometria(
-  fotosBase64: string[]
+  fotoBase64: string
 ): Promise<RespostaCadastroBiometria> {
-  if (!fotosBase64 || fotosBase64.length !== 3) {
-    throw new Error("São necessárias exatamente 3 fotos para o cadastro.");
+  if (!fotoBase64) {
+    throw new Error("É necessária uma foto para o cadastro.");
   }
 
   if (DEV_SIMULACAO) {
@@ -48,10 +59,21 @@ export async function cadastrarBiometria(
     return { success: true, message: "Biometria cadastrada com sucesso (simulação)." };
   }
 
-  const resposta = await fetch("/api/biometric/register", {
+  // Converte base64 para File para enviar como multipart/form-data
+  const blob = await fetch(fotoBase64).then((r) => r.blob());
+  const file = new File([blob], "biometria.jpg", { type: "image/jpeg" });
+
+  const formData = new FormData();
+  formData.append("files", file);
+
+  const userId = getUserIdFromToken();
+  if (!userId) throw new Error("Usuário não autenticado.");
+  const resposta = await fetch(`/api/users/biometrics/${userId}/create`, {
     method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify({ images: fotosBase64 }),
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+    },
+    body: formData,
   });
 
   if (!resposta.ok) {
