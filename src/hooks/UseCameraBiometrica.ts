@@ -12,24 +12,17 @@ export interface FotoCapturada {
   id: number;
 }
 
-const FOTO_SIMULADA =
-  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAARCAAyADIDASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAUGAwQHAQL/xAAqEAABBAIBAwMEAwAAAAAAAAABAAIDBAUREiExBhNBUWEUIjJxgZH/xAAYAQADAQEAAAAAAAAAAAAAAAAAAQIDBP/EAB4RAAICAgMBAAAAAAAAAAAAAAABAhEDEiExQf/aAAwDAQACEQMRAD0A7kiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiA//9k=';
-
 export interface UseCameraBiometricaRetorno {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   statusCamera: StatusCamera;
   erroCamera: string | null;
-  fotos: FotoCapturada[];
-  indiceAtual: number;
-  totalCapturadas: number;
-  todasCapturadas: boolean;
+  foto: FotoCapturada | null;
+  capturada: boolean;
   rostoDetectado: boolean;
   iniciarCamera: () => Promise<void>;
   pararCamera: () => void;
   capturarFoto: () => void;
-  simularFoto: () => void;
-  recapturarFoto: (id: number) => void;
-  proximaFoto: () => void;
+  recapturar: () => void;
   resetar: () => void;
 }
 
@@ -41,8 +34,7 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
 
   const [statusCamera, setStatusCamera] = useState<StatusCamera>("idle");
   const [erroCamera, setErroCamera] = useState<string | null>(null);
-  const [fotos, setFotos] = useState<FotoCapturada[]>([]);
-  const [indiceAtual, setIndiceAtual] = useState(0);
+  const [foto, setFoto] = useState<FotoCapturada | null>(null);
   const [rostoDetectado, setRostoDetectado] = useState(false);
 
   const initializeFaceDetector = useCallback(async () => {
@@ -118,8 +110,8 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
     ctx.translate(w, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", fotos.length === 0 ? 0.92 : 0.82);
-  }, [fotos.length]);
+    return canvas.toDataURL("image/jpeg", 0.92);
+  }, []);
 
   const pararCamera = useCallback(() => {
     if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
@@ -135,36 +127,15 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
     if (!videoRef.current || statusCamera !== "ativa" || !rostoDetectado) return;
     const dataUrl = resizeAndCompress(videoRef.current);
     if (!dataUrl) return;
-    setFotos((prev) => {
-      const atualizado = [...prev];
-      atualizado[indiceAtual] = { dataUrl, id: Date.now() };
-      return atualizado;
-    });
-  }, [statusCamera, indiceAtual, rostoDetectado, resizeAndCompress]);
+    setFoto({ dataUrl, id: Date.now() });
+  }, [statusCamera, rostoDetectado, resizeAndCompress]);
 
-  // Injeta uma foto simulada no índice atual e avança para o próximo.
-  // Usa setFotos + setIndiceAtual juntos para garantir consistência de estado.
-  const simularFoto = useCallback(() => {
-    setFotos((prev) => {
-      const atualizado = [...prev];
-      atualizado[indiceAtual] = { dataUrl: FOTO_SIMULADA, id: Date.now() };
-      return atualizado;
-    });
-    setIndiceAtual((prev) => (prev < 2 ? prev + 1 : prev));
-  }, [indiceAtual]);
-
-  const recapturarFoto = useCallback((id: number) => {
-    setFotos((prev) => prev.filter((f) => f.id !== id));
-    if (indiceAtual > 0) setIndiceAtual((prev) => prev - 1);
-  }, [indiceAtual]);
-
-  const proximaFoto = useCallback(() => {
-    if (indiceAtual < 2) setIndiceAtual((prev) => prev + 1);
-  }, [indiceAtual]);
+  const recapturar = useCallback(() => {
+    setFoto(null);
+  }, []);
 
   const resetar = useCallback(() => {
-    setFotos([]);
-    setIndiceAtual(0);
+    setFoto(null);
     setErroCamera(null);
     setRostoDetectado(false);
   }, []);
@@ -181,17 +152,13 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
     videoRef,
     statusCamera,
     erroCamera,
-    fotos,
-    indiceAtual,
-    totalCapturadas: fotos.length,
-    todasCapturadas: fotos.length === 3,
+    foto,
+    capturada: foto !== null,
     rostoDetectado,
     iniciarCamera,
     pararCamera,
     capturarFoto,
-    simularFoto,
-    recapturarFoto,
-    proximaFoto,
+    recapturar,
     resetar,
   };
 }
