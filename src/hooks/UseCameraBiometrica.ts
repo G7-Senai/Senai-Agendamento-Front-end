@@ -57,15 +57,18 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
 
   const detectarRosto = useCallback(async () => {
     if (!videoRef.current || !faceDetectorRef.current || statusCamera !== "ativa") return;
+    const video = videoRef.current;
+    // Só processa se o vídeo tem dimensões válidas (stream carregado)
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      animationFrameRef.current = requestAnimationFrame(detectarRosto);
+      return;
+    }
     try {
       const now = performance.now();
-      const result: FaceDetectorResult = await faceDetectorRef.current.detectForVideo(
-        videoRef.current,
-        now
-      );
+      const result: FaceDetectorResult = faceDetectorRef.current.detectForVideo(video, now);
       setRostoDetectado(result.detections && result.detections.length > 0);
     } catch (err) {
-      console.error("Erro na detecção de rosto:", err);
+      // Ignora erros transitórios do MediaPipe
     }
     animationFrameRef.current = requestAnimationFrame(detectarRosto);
   }, [statusCamera]);
