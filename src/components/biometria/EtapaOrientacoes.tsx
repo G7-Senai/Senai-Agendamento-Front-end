@@ -26,32 +26,57 @@ export function EtapaOrientacoes({ onContinuar }: Props) {
 
   return (
     <>
+      {/* Termo de Consentimento LGPD */}
       <div className="biometria-card">
-        <h3>📄 Termo de Consentimento — LGPD</h3>
-        <p style={{ fontSize: '14.5px', lineHeight: '1.6' }}>
-          De acordo com a <strong>Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018)</strong>,
-          solicitamos seu consentimento para a coleta e tratamento dos seus dados biométricos faciais.
-        </p>
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0066CC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Termo de Consentimento
+        </h3>
 
-        <p style={{ marginTop: '14px', fontSize: '14px' }}>
-          <strong>Dados coletados:</strong> Imagens faciais capturadas pela câmera do dispositivo,
-          utilizadas exclusivamente para geração de modelo biométrico de reconhecimento facial.
-        </p>
+        <div className="biometria-termo-card">
+          <p className="biometria-termo-titulo">
+            Consentimento para Coleta e Tratamento de Dados Biométricos
+          </p>
 
-        <p style={{ marginTop: '10px', fontSize: '14px' }}>
-          <strong>Finalidade:</strong> Autenticação e controle de acesso às salas reservadas no SENAI.
-        </p>
+          <p className="biometria-termo-texto">
+            De acordo com a <strong>Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018)</strong>,
+            solicitamos seu consentimento para a coleta e tratamento dos seus dados biométricos faciais.
+          </p>
 
-        <p style={{ marginTop: '10px', fontSize: '14px' }}>
-          <strong>Tempo de retenção:</strong> Os dados serão mantidos enquanto houver vínculo ativo
-          com a instituição ou até que o titular revogue o consentimento, mediante solicitação.
-        </p>
+          <p className="biometria-termo-subtitulo">Finalidade:</p>
+          <ul className="biometria-termo-lista">
+            <li>Autenticação e controle de acesso às salas reservadas</li>
+            <li>Garantir a segurança das instalações</li>
+            <li>Verificar a identidade do usuário</li>
+          </ul>
 
-        <p style={{ marginTop: '10px', fontSize: '14px' }}>
-          <strong>Direitos do titular (art. 18 da LGPD):</strong> Você tem direito de acessar,
-          corrigir e solicitar a exclusão dos seus dados biométricos a qualquer momento.
-          O consentimento pode ser revogado na seção <em>Meu Perfil</em>.
-        </p>
+          <p className="biometria-termo-subtitulo">Seus Direitos:</p>
+          <ul className="biometria-termo-lista">
+            <li>Confirmação da existência de tratamento</li>
+            <li>Acesso aos dados</li>
+            <li>Correção de dados incompletos, inexatos ou desatualizados</li>
+            <li>Eliminação dos dados tratados com seu consentimento</li>
+            <li>Revogação do consentimento</li>
+          </ul>
+
+          <p className="biometria-termo-subtitulo">Armazenamento e Segurança:</p>
+          <p className="biometria-termo-texto">
+            Seus dados biométricos serão armazenados de forma criptografada na infraestrutura do SENAI,
+            sem compartilhamento com terceiros.
+          </p>
+
+          <p className="biometria-termo-subtitulo">Prazo de Armazenamento:</p>
+          <p className="biometria-termo-texto">
+            Os dados serão mantidos enquanto houver vínculo ativo com a instituição ou até que
+            o titular solicite a exclusão.
+          </p>
+
+          <div className="biometria-termo-contato">
+            Dúvidas: <a href="mailto:lgpd@senai.br">lgpd@senai.br</a>
+          </div>
+        </div>
       </div>
 
       <div className="biometria-checkbox">
@@ -68,13 +93,20 @@ export function EtapaOrientacoes({ onContinuar }: Props) {
 
       {erro && <div className="biometria-mensagem-erro">{erro}</div>}
 
-      <div className="biometria-card">
-        <h3>📸 Orientações para o Cadastro</h3>
-        <ul style={{ fontSize: '14.5px', lineHeight: '1.7' }}>
+      {/* Orientações para o Cadastro */}
+      <div className="biometria-orientacoes-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0066CC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Orientações para o Cadastro
+        </h3>
+        <ul>
           <li>Remova óculos, bonés e acessórios</li>
           <li>Posicione-se em local bem iluminado</li>
           <li>Mantenha o rosto centralizado na câmera</li>
-          <li>Serão capturadas 3 fotos do seu rosto</li>
+          <li>Será capturada 1 foto do seu rosto</li>
         </ul>
       </div>
 

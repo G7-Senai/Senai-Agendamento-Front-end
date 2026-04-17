@@ -57,17 +57,36 @@ export async function cadastrarBiometria(
   const userId = getUserIdFromToken();
   if (!userId) throw new Error("Usuário não autenticado.");
 
+  // Converter base64 data URL → Blob JPEG para enviar como multipart/form-data
+  const base64DataUrl = fotosBase64[0];
+  const blobResponse = await fetch(base64DataUrl);
+  const blob = await blobResponse.blob();
+
+  // Validar tamanho máximo (200KB — spec Hikvision)
+  if (blob.size > 200 * 1024) {
+    throw new Error(
+      `Imagem muito grande (${Math.round(blob.size / 1024)}KB). Máximo permitido: 200KB.`
+    );
+  }
+
+  // Montar FormData com campo 'file' (como o backend espera)
+  const formData = new FormData();
+  formData.append("file", blob, "biometric.jpg");
+
   const resposta = await fetch(`/api/users/biometrics/${userId}/create`, {
     method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify({ images: fotosBase64 }),
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+      // Content-Type é setado automaticamente pelo browser com boundary
+    },
+    body: formData,
   });
 
   if (!resposta.ok) {
     let mensagemErro = "Erro ao registrar biometria.";
     try {
       const dadosErro = await resposta.json();
-      mensagemErro = dadosErro.message || mensagemErro;
+      mensagemErro = dadosErro.error || dadosErro.message || mensagemErro;
     } catch {
       // usa mensagem padrão
     }

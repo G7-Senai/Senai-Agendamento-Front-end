@@ -36,6 +36,14 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
   const [erroCamera, setErroCamera] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoCapturada | null>(null);
   const [rostoDetectado, setRostoDetectado] = useState(false);
+  const rostoDetectadoRef = useRef(false);
+  const lastDetectionTimeRef = useRef(0);
+  const statusCameraRef = useRef<StatusCamera>("idle");
+
+  // Manter ref sincronizado com state para evitar stale closures
+  useEffect(() => {
+    statusCameraRef.current = statusCamera;
+  }, [statusCamera]);
 
   const initializeFaceDetector = useCallback(async () => {
     try {
@@ -55,23 +63,36 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
     }
   }, []);
 
-  const detectarRosto = useCallback(async () => {
-    if (!videoRef.current || !faceDetectorRef.current || statusCamera !== "ativa") return;
+  const detectarRosto = useCallback(() => {
+    if (!videoRef.current || !faceDetectorRef.current || statusCameraRef.current !== "ativa") return;
     const video = videoRef.current;
-    // Só processa se o vídeo tem dimensões válidas (stream carregado)
+
     if (video.videoWidth === 0 || video.videoHeight === 0) {
       animationFrameRef.current = requestAnimationFrame(detectarRosto);
       return;
     }
-    try {
-      const now = performance.now();
-      const result: FaceDetectorResult = faceDetectorRef.current.detectForVideo(video, now);
-      setRostoDetectado(result.detections && result.detections.length > 0);
-    } catch (err) {
-      // Ignora erros transitórios do MediaPipe
+
+    const now = performance.now();
+
+    // Throttle: detectar no máximo a cada 250ms (~4fps) para evitar flickering
+    if (now - lastDetectionTimeRef.current >= 250) {
+      lastDetectionTimeRef.current = now;
+      try {
+        const result: FaceDetectorResult = faceDetectorRef.current.detectForVideo(video, now);
+        const detected = !!(result.detections && result.detections.length > 0);
+
+        // Só atualiza state se o valor realmente mudou
+        if (detected !== rostoDetectadoRef.current) {
+          rostoDetectadoRef.current = detected;
+          setRostoDetectado(detected);
+        }
+      } catch {
+        // Ignora erros transitórios do MediaPipe
+      }
     }
+
     animationFrameRef.current = requestAnimationFrame(detectarRosto);
-  }, [statusCamera]);
+  }, []);
 
   const iniciarCamera = useCallback(async () => {
     setStatusCamera("carregando");
@@ -100,20 +121,66 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
   }, [initializeFaceDetector, detectarRosto]);
 
   const resizeAndCompress = useCallback((video: HTMLVideoElement): string | undefined => {
-    const MAX_WIDTH = 800;
-    const MAX_HEIGHT = 800;
-    let { videoWidth: w, videoHeight: h } = video;
-    if (w > MAX_WIDTH) { h = Math.round((h * MAX_WIDTH) / w); w = MAX_WIDTH; }
-    if (h > MAX_HEIGHT) { w = Math.round((w * MAX_HEIGHT) / h); h = MAX_HEIGHT; }
+    // Specs Hikvision: mínimo 640x480, máximo 1920x1080, JPEG ≤ 200KB
+    const MIN_WIDTH = 640;
+    const MIN_HEIGHT = 480;
+    const MAX_WIDTH = 1920;
+    const MAX_HEIGHT = 1080;
+    const MAX_SIZE_BYTES = 200 * 1024;
+
+    const srcW = video.videoWidth;
+    const srcH = video.videoHeight;
+
+    // Calcular área de crop centralizada para caber nos limites Hikvision.
+    // Em celular retrato (ex: 640x1137), cropamos o centro para 640x1080.
+    let cropX = 0;
+    let cropY = 0;
+    let cropW = srcW;
+    let cropH = srcH;
+
+    // Se a proporção não cabe nos limites, cropar o excesso do centro
+    if (cropW > MAX_WIDTH) {
+      cropX = Math.round((cropW - MAX_WIDTH) / 2);
+      cropW = MAX_WIDTH;
+    }
+    if (cropH > MAX_HEIGHT) {
+      cropY = Math.round((cropH - MAX_HEIGHT) / 2);
+      cropH = MAX_HEIGHT;
+    }
+
+    // Se abaixo do mínimo, escalar para cima
+    let outW = cropW;
+    let outH = cropH;
+    if (outW < MIN_WIDTH || outH < MIN_HEIGHT) {
+      const scale = Math.max(MIN_WIDTH / outW, MIN_HEIGHT / outH);
+      outW = Math.round(outW * scale);
+      outH = Math.round(outH * scale);
+    }
+
     const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = outW;
+    canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.translate(w, 0);
+
+    // Espelhar horizontalmente (selfie) e desenhar a área cropada
+    ctx.translate(outW, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, 0, 0, w, h);
-    return canvas.toDataURL("image/jpeg", 0.92);
+    ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+
+    // Compressão adaptativa para ficar dentro de 200KB
+    let quality = 0.92;
+    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+    while (quality > 0.4) {
+      const base64Length = dataUrl.split(",")[1]?.length ?? 0;
+      const estimatedBytes = Math.round((base64Length * 3) / 4);
+      if (estimatedBytes <= MAX_SIZE_BYTES) break;
+      quality -= 0.08;
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+    }
+
+    return dataUrl;
   }, []);
 
   const pararCamera = useCallback(() => {
@@ -123,15 +190,16 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setStatusCamera("idle");
+    rostoDetectadoRef.current = false;
     setRostoDetectado(false);
   }, []);
 
   const capturarFoto = useCallback(() => {
-    if (!videoRef.current || statusCamera !== "ativa" || !rostoDetectado) return;
+    if (!videoRef.current || statusCameraRef.current !== "ativa" || !rostoDetectadoRef.current) return;
     const dataUrl = resizeAndCompress(videoRef.current);
     if (!dataUrl) return;
     setFoto({ dataUrl, id: Date.now() });
-  }, [statusCamera, rostoDetectado, resizeAndCompress]);
+  }, [resizeAndCompress]);
 
   const recapturar = useCallback(() => {
     setFoto(null);
@@ -140,6 +208,7 @@ export function useCameraBiometrica(): UseCameraBiometricaRetorno {
   const resetar = useCallback(() => {
     setFoto(null);
     setErroCamera(null);
+    rostoDetectadoRef.current = false;
     setRostoDetectado(false);
   }, []);
 
