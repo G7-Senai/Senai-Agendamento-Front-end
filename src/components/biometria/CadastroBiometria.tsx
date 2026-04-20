@@ -84,7 +84,7 @@ export function CadastroBiometria() {
           </button>
           <div className="biometria-header-content">
             <h1>Biometria Facial</h1>
-            <p>Cadastro de Reconhecimento</p>
+            <p>{etapa === 3 ? 'Cadastro Concluído' : 'Cadastro de Reconhecimento'}</p>
           </div>
         </div>
 

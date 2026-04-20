@@ -415,7 +415,37 @@ export function Reservas() {
   const [salaNome, setSalaNome]        = useState('');
 
   function toggleHorario(h: string) {
-    setHorarios(prev => prev.includes(h) ? prev.filter(x => x !== h) : [...prev, h]);
+    setHorarios(prev => {
+      // Se já está selecionado, só permite remover se for o primeiro ou último
+      if (prev.includes(h)) {
+        const sorted = [...prev].sort();
+        if (h === sorted[0] || h === sorted[sorted.length - 1]) {
+          return prev.filter(x => x !== h);
+        }
+        // Não permite remover slot do meio (quebraria contiguidade)
+        return prev;
+      }
+
+      // Se é o primeiro slot, adiciona direto
+      if (prev.length === 0) return [h];
+
+      // Verifica se o novo slot é adjacente a algum já selecionado
+      const allSlots = slotsRef.current.map(s => s.time);
+      const sorted = [...prev].sort();
+      const first = sorted[0];
+      const last = sorted[sorted.length - 1];
+      const firstIdx = allSlots.indexOf(first);
+      const lastIdx = allSlots.indexOf(last);
+      const newIdx = allSlots.indexOf(h);
+
+      // Só permite adicionar se for imediatamente antes do primeiro ou depois do último
+      if (newIdx === firstIdx - 1 || newIdx === lastIdx + 1) {
+        return [...prev, h];
+      }
+
+      // Slot não adjacente — não adiciona
+      return prev;
+    });
   }
 
   function podeAvancar() {

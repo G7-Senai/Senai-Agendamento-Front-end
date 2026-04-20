@@ -18,6 +18,7 @@ import { Relatorios } from './pages/Relatorios/Relatorios';
 import { Logs } from './pages/Auditoria/Auditoria';
 import { Aprovacoes } from './pages/Aprovacoes/Aprovacoes';
 import { MinhasReservas } from './pages/MinhasReservas/MinhasReservas';
+import { DetalheReserva } from './pages/DetalheReserva/DetalheReserva';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Reservas } from './pages/Reservas/Reservas';
@@ -62,6 +63,10 @@ function App(): React.JSX.Element {
             <Route path="/aprovacoes" element={
               <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Aprovacoes /></ProtectedRoute>
             } />
+            {/* Detalhe de reserva — admin acessa via /aprovacoes/:id */}
+            <Route path="/aprovacoes/:id" element={
+              <ProtectedRoute allowedRoles={['admin', 'superadmin']}><DetalheReserva /></ProtectedRoute>
+            } />
             <Route path="/relatorios" element={
               <ProtectedRoute allowedRoles={['admin', 'superadmin']}><Relatorios /></ProtectedRoute>
             } />
@@ -70,6 +75,10 @@ function App(): React.JSX.Element {
             } />
             <Route path="/minhas-reservas" element={
               <ProtectedRoute><MinhasReservas /></ProtectedRoute>
+            } />
+            {/* Detalhe de reserva — usuário acessa via /minhas-reservas/:id */}
+            <Route path="/minhas-reservas/:id" element={
+              <ProtectedRoute><DetalheReserva /></ProtectedRoute>
             } />
             <Route path="/unidades" element={
               <ProtectedRoute allowedRoles={['superadmin']}><Unidades /></ProtectedRoute>

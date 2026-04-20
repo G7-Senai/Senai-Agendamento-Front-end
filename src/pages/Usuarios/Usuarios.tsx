@@ -257,12 +257,12 @@ export function Usuarios(): React.JSX.Element {
                     <td><span className={getRoleClass(user.role)}>{ROLE_LABELS[user.role] ?? user.role}</span></td>
                     <td><span className={getStatusClass(user.status)}>{STATUS_LABELS[user.status] ?? user.status}</span></td>
                     <td className="actions-cell" style={{ textAlign: 'right' }}>
-                      <i className="fa-regular fa-eye action-btn" title="Detalhes"
+                      <i className="fa-regular fa-eye action-btn view" title="Detalhes"
                         onClick={() => { setSelectedUser(user); setIsDetailsOpen(true); setIsEditOpen(false); }}></i>
                       <i className="fa-regular fa-pen-to-square action-btn" title="Editar"
                         onClick={() => { setSelectedUser(user); setIsEditOpen(true); setIsDetailsOpen(false); }}></i>
                       <i
-                        className={`fa-regular ${user.status === 'ATIVO' ? 'fa-ban action-btn delete' : 'fa-circle-check action-btn'} ${!canDeactivateUser(user) ? 'disabled' : ''}`}
+                        className={`fa-regular ${user.status === 'ATIVO' ? 'fa-trash-can action-btn delete' : 'fa-circle-check action-btn reactivate'} ${!canDeactivateUser(user) ? 'disabled' : ''}`}
                         title={!canDeactivateUser(user) ? 'Sem permissão' : user.status === 'ATIVO' ? 'Desativar' : 'Reativar'}
                         onClick={() => canDeactivateUser(user) && handleToggleStatus(user)}
                         style={{ cursor: canDeactivateUser(user) ? 'pointer' : 'not-allowed', opacity: canDeactivateUser(user) ? 1 : 0.5 }}
