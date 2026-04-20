@@ -9,6 +9,7 @@ export interface AdminUnit {
 }
 
 export interface AuthUser {
+  id: string;
   token: string;
   role: UserRole;
   nome: string | null;

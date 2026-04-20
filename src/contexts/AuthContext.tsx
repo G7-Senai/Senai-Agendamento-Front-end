@@ -7,14 +7,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<AuthUser | null>(() => {
     const savedToken = localStorage.getItem('accessToken');
     const savedRole = localStorage.getItem('userRole');
+    const savedId = localStorage.getItem('userId');
     const savedName = localStorage.getItem('userName');
     const savedEmail = localStorage.getItem('userEmail');
     const savedUnitId = localStorage.getItem('userUnitId');
     const savedAdminUnitIds: string[] = JSON.parse(localStorage.getItem('adminUnitIds') ?? '[]');
     const savedAdminUnits: AdminUnit[] = JSON.parse(localStorage.getItem('adminUnits') ?? '[]');
 
-    if (savedToken && savedRole) {
+    if (savedToken && savedRole && savedId) {
       return {
+        id: savedId,
         token: savedToken,
         role: savedRole as AuthUser['role'],
         nome: savedName,
@@ -30,12 +32,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = (userData: AuthUser): void => {
     localStorage.setItem('accessToken', userData.token);
     localStorage.setItem('userRole', userData.role);
+    localStorage.setItem('userId', userData.id);
     if (userData.nome) localStorage.setItem('userName', userData.nome);
     if (userData.email) localStorage.setItem('userEmail', userData.email);
     if (userData.unit_id) localStorage.setItem('userUnitId', userData.unit_id);
     if (userData.adminUnitIds?.length) localStorage.setItem('adminUnitIds', JSON.stringify(userData.adminUnitIds));
     if (userData.adminUnits?.length) localStorage.setItem('adminUnits', JSON.stringify(userData.adminUnits));
     setUser({
+      id: userData.id,
       token: userData.token,
       role: userData.role,
       nome: userData.nome,
@@ -49,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = (): void => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('userId');
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');
     localStorage.removeItem('userUnitId');

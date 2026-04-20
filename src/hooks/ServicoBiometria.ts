@@ -16,23 +16,14 @@ function getHeaders(): Record<string, string> {
   };
 }
 
-function getUserIdFromToken(): string | null {
-  const token = localStorage.getItem("accessToken");
-  if (!token) return null;
-  try {
-    const base64url = token.split(".")[1];
-    const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes));
-    return payload.id ?? null;
-  } catch {
-    return null;
-  }
+function getUserId(): string {
+  const id = localStorage.getItem("userId");
+  if (!id) throw new Error("Usuário não autenticado.");
+  return id;
 }
 
 export async function verificarConsentimentoLGPD(): Promise<RespostaConsentimentoLGPD> {
-  const userId = getUserIdFromToken();
-  if (!userId) throw new Error("Usuário não autenticado.");
+  const userId = getUserId();
 
   const resposta = await fetch(`/api/users/${userId}`, {
     method: "GET",
@@ -54,8 +45,7 @@ export async function cadastrarBiometria(
     throw new Error("É necessária pelo menos 1 foto para o cadastro.");
   }
 
-  const userId = getUserIdFromToken();
-  if (!userId) throw new Error("Usuário não autenticado.");
+  const userId = getUserId();
 
   // Converter base64 data URL → Blob JPEG para enviar como multipart/form-data
   const base64DataUrl = fotosBase64[0];
@@ -96,19 +86,16 @@ export async function cadastrarBiometria(
   return resposta.json();
 }
 
-export async function registrarConsentimentoLGPD(dados: {
+export async function registrarConsentimentoLGPD(_dados: {
   version: string;
   accepted: boolean;
 }): Promise<void> {
-  const userId = getUserIdFromToken();
-  if (!userId) throw new Error("Usuário não autenticado.");
+  const userId = getUserId();
 
   const resposta = await fetch(`/api/users/update/${userId}`, {
     method: "PATCH",
     headers: getHeaders(),
-    body: JSON.stringify({
-      consent_given_at: dados.accepted ? new Date().toISOString() : null,
-    }),
+    body: JSON.stringify({ consent_given_at: new Date().toISOString() }),
   });
 
   if (!resposta.ok) {
@@ -124,8 +111,7 @@ export async function registrarConsentimentoLGPD(dados: {
 }
 
 export async function revogarConsentimentoLGPD(): Promise<void> {
-  const userId = getUserIdFromToken();
-  if (!userId) throw new Error("Usuário não autenticado.");
+  const userId = getUserId();
 
   const resposta = await fetch(`/api/users/update/${userId}`, {
     method: "PATCH",
