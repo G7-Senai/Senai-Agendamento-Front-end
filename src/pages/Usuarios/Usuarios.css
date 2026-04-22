@@ -423,3 +423,18 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+    .filters-row { flex-wrap: wrap; }
+}
+
+@media (max-width: 768px) {
+    .page-header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .filters-row { flex-direction: column; }
+    .search-input-box, .filter-select-box { flex: none; width: 100%; }
+    .table-card { overflow-x: auto; }
+    .clean-table { min-width: 600px; }
+    .blue-header-table { min-width: 700px; }
+    .pagination-row { flex-wrap: wrap; justify-content: center; gap: 8px; }
+}

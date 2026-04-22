@@ -80,3 +80,16 @@
   border: 1px solid #e2e8f0;
   overflow: hidden;
 }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .modalContainer {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  .overlay { padding: 0; }
+  .calendarGrid { grid-template-columns: repeat(2, 1fr); }
+  .dayCard { height: 100px; }
+  .scrollContent { padding: 12px; }
+}

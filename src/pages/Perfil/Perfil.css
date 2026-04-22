@@ -297,3 +297,18 @@
 [data-theme="dark"] .pf-pin-section {
   background: transparent !important;
 }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .pf-main { padding: 16px; padding-top: 62px; }
+}
+
+@media (max-width: 768px) {
+  .pf-main { padding: 12px; }
+  .pf-grid { grid-template-columns: 1fr; }
+  .pf-header-title { font-size: 1.15rem; }
+  .pf-pin-digits { justify-content: center; }
+  .pf-booking-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .pf-booking-right { align-items: flex-start; flex-direction: row; gap: 0.5rem; }
+  .pf-qr-modal { max-width: 95vw; }
+}

@@ -370,3 +370,20 @@ input:checked + .slider:before { transform: translateX(18px); }
 [data-theme="dark"] .warning-box strong { color: #FCD34D !important; }
 [data-theme="dark"] .warning-box p      { color: #FDE68A !important; }
 [data-theme="dark"] .warning-box i      { color: #FCD34D !important; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .filters-row { flex-wrap: wrap; }
+}
+
+@media (max-width: 768px) {
+  .page-header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .filters-row { flex-direction: column; }
+  .search-input-box { width: 100%; }
+  .filter-select { width: 100%; min-width: 100%; }
+  .table-card { overflow-x: auto; }
+  .blue-header-table { min-width: 700px; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .schedule-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .device-selection-row { flex-direction: column; }
+}

@@ -61,3 +61,11 @@
 .actions-cell { text-align: right; }
 .action-btn { cursor: pointer; color: #3B82F6; margin-left: 12px; font-size: 14px; }
 .action-btn.delete { color: #EF4444; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .page-header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .device-summary-row { flex-direction: column; }
+    .table-card { overflow-x: auto; }
+    .clean-table { min-width: 600px; }
+}

@@ -411,10 +411,17 @@
 
 /* ─── Responsive ──────────────────────────────────────────────────────────── */
 
+@media (max-width: 1024px) {
+  .dr-main { padding: 16px; padding-top: 62px; }
+}
+
 @media (max-width: 768px) {
-  .dr-main { padding: 16px; }
+  .dr-main { padding: 12px; }
+  .dr-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dr-title { font-size: 18px; }
   .dr-grid { grid-template-columns: 1fr; }
   .dr-pin-digit { width: 40px; height: 52px; font-size: 22px; }
   .dr-actions { flex-direction: column; }
   .dr-btn-approve, .dr-btn-reject, .dr-btn-danger { width: 100%; justify-content: center; }
+  .dr-modal { width: 95vw; max-width: 95vw; }
 }

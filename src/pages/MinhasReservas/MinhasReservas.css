@@ -477,3 +477,24 @@
 
 .mr-toast-success { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
 .mr-toast-error   { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .mr-main { padding: 16px; padding-top: 62px; }
+}
+
+@media (max-width: 768px) {
+  .mr-main { padding: 12px; }
+  .mr-header { padding: 1rem 1.25rem; }
+  .mr-title { font-size: 1.15rem; }
+  .mr-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0 1rem; }
+  .mr-tab { white-space: nowrap; padding: 0.75rem 1rem; font-size: 0.82rem; }
+  .mr-filters { flex-direction: column; padding: 1rem; }
+  .mr-filter-input { min-width: 100%; }
+  .mr-list { padding: 1rem; }
+  .mr-card-header { flex-direction: column; gap: 0.75rem; }
+  .mr-card-right { flex-direction: row; align-items: center; gap: 0.5rem; }
+  .mr-details-info { grid-template-columns: 1fr; }
+  .mr-modal { width: 95vw; max-width: 95vw; }
+  .mr-pagination { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px; }
+}

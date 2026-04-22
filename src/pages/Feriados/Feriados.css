@@ -89,3 +89,11 @@
 .actions-cell i:hover { color: #EF4910; }
 
 .card-footer-info { margin-top: 20px; font-size: 13px; color: #6B7280; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .page-header { margin-bottom: 16px; }
+    .form-card { padding: 16px; }
+    .table-card { overflow-x: auto; }
+    .blue-header-table { min-width: 600px; }
+}

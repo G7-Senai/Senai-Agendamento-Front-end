@@ -111,7 +111,14 @@
 .footer-stat .text-green { color: #10B981; }
 .footer-stat .text-orange { color: #F97316; }
 
-/* Responsividade Básica */
+/* Responsividade */
 @media (max-width: 1024px) {
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .dashboard-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .unit-select { min-width: 100%; }
+    .chart-footer-stats { flex-direction: column; gap: 12px; align-items: center; }
 }

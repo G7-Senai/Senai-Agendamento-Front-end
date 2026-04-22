@@ -517,3 +517,41 @@ input::placeholder {
 [data-theme="dark"] .clean-table tbody td {
   border-bottom: 1px solid var(--table-border) !important;
 }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  .dashboard-layout {
+    overflow: auto;
+    overflow-x: hidden;
+  }
+  .content-area, .main-content {
+    padding: 16px;
+    padding-top: 62px;
+  }
+  /* Prevent iOS zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  /* Larger touch targets */
+  .action-btn, .action-btn-icon, .btn-page, .page-btn, .mr-page-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-area, .main-content {
+    padding: 12px;
+    padding-top: 62px;
+  }
+}
+
+@media (max-width: 480px) {
+  .content-area, .main-content {
+    padding: 10px;
+    padding-top: 62px;
+  }
+}

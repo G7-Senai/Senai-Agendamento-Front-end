@@ -237,3 +237,42 @@
 .rv-btn-proximo:hover:not(:disabled)  { opacity: 0.9; }
 .rv-btn-confirmar:hover:not(:disabled) { background: #15803d; }
 .rv-btn-proximo:disabled, .rv-btn-confirmar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .rv-main { padding: 16px; padding-top: 62px; }
+}
+
+@media (max-width: 768px) {
+  .rv-main { padding: 12px; }
+  .rv-header { padding: 1rem 1.25rem; }
+  .rv-title { font-size: 1.15rem; }
+  .rv-card-container { padding: 1.25rem; }
+
+  /* Stepper */
+  .rv-step-label { display: none; }
+  .rv-step-line { width: 30px; }
+  .rv-step-circle { width: 30px; height: 30px; font-size: 0.8rem; }
+
+  /* Etapa 1 — Local */
+  .rv-etapa-local { grid-template-columns: 1fr; gap: 1.5rem; }
+
+  /* Etapa 3 — Horários */
+  .rv-resumo-info { flex-direction: column; gap: 0.5rem; }
+  .rv-legenda { flex-wrap: wrap; gap: 0.75rem; }
+  .rv-slots-grid { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); }
+
+  /* Etapa 4 — Confirmação */
+  .rv-pin-value { font-size: 1.8rem; }
+  .rv-confirm-details { max-width: 100%; }
+
+  /* Navegação */
+  .rv-nav-btns { flex-direction: column; gap: 0.5rem; }
+  .rv-btn-voltar, .rv-btn-proximo, .rv-btn-confirmar { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .rv-step-circle { width: 28px; height: 28px; font-size: 0.75rem; }
+  .rv-step-line { width: 20px; }
+  .rv-title { font-size: 1rem; }
+}

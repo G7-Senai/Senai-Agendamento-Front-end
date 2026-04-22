@@ -42,3 +42,12 @@ button { cursor: pointer; border: none; padding: 10px 24px; border-radius: 6px; 
 
 .btn-reject { background-color: white; border: 1px solid var(--danger); color: var(--danger); }
 .btn-reject:hover { background-color: #FEF2F2; }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .cartao-reserva { padding: 16px; }
+  .cartao-header { flex-direction: column; gap: 8px; }
+  .cartao-body { grid-template-columns: 1fr; gap: 12px; }
+  .cartao-footer { flex-direction: column; }
+  .cartao-footer button { width: 100%; justify-content: center; }
+}

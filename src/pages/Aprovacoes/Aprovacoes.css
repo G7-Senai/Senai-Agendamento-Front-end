@@ -362,3 +362,9 @@
   font-weight: 700;
   color: var(--text-primary);
 }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .filters-section { grid-template-columns: 1fr; }
+  .pagination { flex-wrap: wrap; justify-content: center; gap: 8px; }
+}

@@ -10,6 +10,7 @@ export function Sidebar(): React.JSX.Element {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [approvalsCount, setApprovalsCount] = useState<number>(0);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
 
   const roleKey: UserRole = (user?.role?.toLowerCase() as UserRole) ?? 'aluno';
   const token = localStorage.getItem('accessToken');
@@ -91,57 +92,73 @@ export function Sidebar(): React.JSX.Element {
     navigate('/login', { replace: true });
   };
 
+  const closeSidebar = (): void => setSidebarOpen(false);
+
   return (
-    <aside className="sidebar">
-      <Link to="/perfil" className="sidebar-header" style={{ textDecoration: 'none' }}>
-        <img src={logoBranco} alt="SENAI" className="header-logo-img" />
-        <div className="header-separator"></div>
-        <div className="header-text">
-          <span>Reserva de</span>
-          <span>Espaços</span>
-        </div>
-      </Link>
+    <>
+      <button
+        className="sidebar-toggle"
+        onClick={() => setSidebarOpen((prev) => !prev)}
+        aria-label="Menu"
+      >
+        <i className={`fa-solid ${sidebarOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
+      </button>
 
-      <nav className="sidebar-nav">
-        {currentMenu.map((item, index) => (
-          <Link to={item.path} className={isActive(item.path)} key={index}>
-            <div className="nav-item-left">
-              <i className={`fa-solid ${item.icon}`} style={{ width: '20px', textAlign: 'center' }}></i>
-              {item.label}
-            </div>
-            {item.badge && <span className="menu-badge">{item.badge}</span>}
-          </Link>
-        ))}
-      </nav>
+      {sidebarOpen && (
+        <div className="sidebar-overlay" onClick={closeSidebar}></div>
+      )}
 
-      <div className="sidebar-bottom-section">
-        <div className="separator-line"></div>
-
-        <Link to="/minhas-reservas" className={isActive('/minhas-reservas')}>
-          <div className="nav-item-left">
-            <i className="fa-regular fa-calendar-check" style={{ width: '20px', textAlign: 'center' }}></i>
-            Minhas Reservas
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar--open' : ''}`}>
+        <Link to="/perfil" className="sidebar-header" style={{ textDecoration: 'none' }} onClick={closeSidebar}>
+          <img src={logoBranco} alt="SENAI" className="header-logo-img" />
+          <div className="header-separator"></div>
+          <div className="header-text">
+            <span>Reserva de</span>
+            <span>Espaços</span>
           </div>
         </Link>
 
-        <div className="sidebar-footer">
-          <Link to="/perfil" className="user-info-row" style={{ textDecoration: 'none' }}>
-            <div className="avatar-circle" title="Ver perfil">
-              {roleKey.substring(0, 2).toUpperCase()}
-            </div>
-            <div className="user-details">
-              <strong className="user-name">{user?.nome ?? 'Usuário'}</strong>
-              <span className="user-email">{user?.email ?? `${roleKey}@senai.br`}</span>
-              <span className="user-unit">{user?.adminUnits?.[0]?.name ?? ''}</span>
+        <nav className="sidebar-nav">
+          {currentMenu.map((item, index) => (
+            <Link to={item.path} className={isActive(item.path)} key={index} onClick={closeSidebar}>
+              <div className="nav-item-left">
+                <i className={`fa-solid ${item.icon}`} style={{ width: '20px', textAlign: 'center' }}></i>
+                {item.label}
+              </div>
+              {item.badge && <span className="menu-badge">{item.badge}</span>}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="sidebar-bottom-section">
+          <div className="separator-line"></div>
+
+          <Link to="/minhas-reservas" className={isActive('/minhas-reservas')} onClick={closeSidebar}>
+            <div className="nav-item-left">
+              <i className="fa-regular fa-calendar-check" style={{ width: '20px', textAlign: 'center' }}></i>
+              Minhas Reservas
             </div>
           </Link>
 
-          <button onClick={handleLogout} className="logout-btn">
-            <i className="fa-solid fa-arrow-right-from-bracket"></i>
-            Sair
-          </button>
+          <div className="sidebar-footer">
+            <Link to="/perfil" className="user-info-row" style={{ textDecoration: 'none' }} onClick={closeSidebar}>
+              <div className="avatar-circle" title="Ver perfil">
+                {roleKey.substring(0, 2).toUpperCase()}
+              </div>
+              <div className="user-details">
+                <strong className="user-name">{user?.nome ?? 'Usuário'}</strong>
+                <span className="user-email">{user?.email ?? `${roleKey}@senai.br`}</span>
+                <span className="user-unit">{user?.adminUnits?.[0]?.name ?? ''}</span>
+              </div>
+            </Link>
+
+            <button onClick={handleLogout} className="logout-btn">
+              <i className="fa-solid fa-arrow-right-from-bracket"></i>
+              Sair
+            </button>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }

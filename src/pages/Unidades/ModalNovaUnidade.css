@@ -266,6 +266,18 @@
     cursor: not-allowed;
 }
 
-.btn-cancel:hover { 
-    background: #F3F4F6; 
+.btn-cancel:hover {
+    background: #F3F4F6;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .modal-container {
+        width: 100%;
+        max-width: 100%;
+        max-height: 100vh;
+        height: 100vh;
+        border-radius: 0;
+    }
+    .form-row { flex-direction: column; gap: 0; }
 }
