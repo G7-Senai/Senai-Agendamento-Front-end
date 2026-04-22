@@ -304,7 +304,7 @@
 }
 
 @media (max-width: 768px) {
-  .pf-main { padding: 12px; }
+  .pf-main { padding: 12px; padding-top: 62px; }
   .pf-grid { grid-template-columns: 1fr; }
   .pf-header-title { font-size: 1.15rem; }
   .pf-pin-digits { justify-content: center; }
