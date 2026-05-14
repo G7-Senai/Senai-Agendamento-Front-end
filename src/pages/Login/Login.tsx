@@ -143,6 +143,10 @@ export function Login(): React.JSX.Element {
             </button>
           </div>
 
+          <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '14px', color: 'var(--text-secondary, #6B7280)' }}>
+            Não tem conta? <Link to="/cadastro" className="support-link" style={{ fontWeight: 600 }}>Cadastre-se</Link>
+          </div>
+
           <div className="login-footer">
             Precisa de ajuda? <Link to="/em-construcao" className="support-link">Fale com o suporte</Link>
           </div>

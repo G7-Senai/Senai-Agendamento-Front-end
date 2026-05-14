@@ -278,13 +278,40 @@
 }
 
 @media (max-width: 480px) {
+  .rv-main { padding: 8px; padding-top: 58px; }
   .rv-step-circle { width: 28px; height: 28px; font-size: 0.75rem; }
   .rv-step-line { width: 20px; }
   .rv-title { font-size: 1rem; }
-  .rv-card-container { padding: 1rem; }
+  .rv-subtitle { font-size: 0.78rem; }
+  .rv-header { padding: 0.85rem 1rem; border-radius: 10px; }
+  .rv-card-container { padding: 0.85rem; gap: 1.25rem; border-radius: 12px; }
   .rv-cal-grid { padding: 0.25rem; gap: 0; }
   .rv-cal-day { font-size: 0.75rem; border-radius: 6px; }
   .rv-cal-dow { font-size: 0.65rem; padding: 0.25rem 0; }
   .rv-cal-header { padding: 0.65rem 0.75rem; }
   .rv-cal-month { font-size: 0.9rem; }
+  /* Slots — tighter grid for small phones */
+  .rv-slots-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 0.4rem; }
+  .rv-slot { padding: 0.5rem 0.4rem; font-size: 0.8rem; }
+  /* Legenda — compact */
+  .rv-legenda { gap: 0.5rem; }
+  .rv-leg-item { font-size: 0.72rem; }
+  .rv-leg-box { width: 12px; height: 12px; }
+  /* Confirmação */
+  .rv-pin-box { padding: 1rem 1.25rem; min-width: unset; width: 100%; }
+  .rv-pin-value { font-size: 1.6rem; }
+  .rv-confirm-icon { width: 56px; height: 56px; font-size: 1.5rem; }
+  .rv-confirm-title { font-size: 1.15rem; }
+  .rv-confirm-sub { font-size: 0.82rem; }
+  .rv-confirm-row { padding: 0.6rem 0.85rem; }
+  .rv-confirm-key { font-size: 0.78rem; }
+  .rv-confirm-val { font-size: 0.82rem; }
+  /* Nav buttons */
+  .rv-btn-voltar, .rv-btn-proximo, .rv-btn-confirmar { min-height: 44px; font-size: 0.88rem; }
+  /* Cards de sala/unidade */
+  .rv-card { padding: 0.7rem 0.85rem; gap: 0.65rem; }
+  .rv-card-icon { width: 32px; height: 32px; font-size: 0.8rem; }
+  .rv-card-label { font-size: 0.82rem; }
+  .rv-card-sub { font-size: 0.72rem; }
+  .rv-col-title { font-size: 0.9rem; }
 }

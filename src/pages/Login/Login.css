@@ -174,3 +174,16 @@
   .login-left { width: 100%; height: 100%; padding: 20px; }
   .login-right { display: none; }
 }
+
+@media (max-width: 480px) {
+  .login-left { padding: 16px; }
+  .login-form-container { max-width: 100%; }
+  .logo-image-blue { width: 140px; margin-bottom: 24px; }
+  .login-title { font-size: 22px; }
+  .login-subtitle { font-size: 13px; margin-bottom: 24px; }
+  .input-group { margin-bottom: 16px; }
+  .input-field { padding: 11px 12px 11px 38px; font-size: 16px; }
+  .btn-login { min-height: 44px; font-size: 15px; padding: 12px; }
+  .tip-box { padding: 12px; font-size: 11px; margin-top: 20px; }
+  .login-footer { margin-top: 24px; }
+}

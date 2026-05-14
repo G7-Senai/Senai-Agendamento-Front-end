@@ -547,11 +547,20 @@ input::placeholder {
     padding: 12px;
     padding-top: 62px;
   }
+  /* Touch targets on mobile */
+  button, [role="button"], .action-btn, .action-btn-icon, .btn-page, .page-btn, .mr-page-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 @media (max-width: 480px) {
   .content-area, .main-content {
-    padding: 10px;
-    padding-top: 62px;
+    padding: 8px;
+    padding-top: 58px;
+  }
+  /* Prevent text overflow on small screens */
+  h1, h2, h3 {
+    word-break: break-word;
   }
 }

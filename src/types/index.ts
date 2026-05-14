@@ -27,6 +27,17 @@ export interface AuthContextValue {
   loading: boolean;
 }
 
+// ─── SignUp ──────────────────────────────────────────────────────────────────
+
+export interface SignUpData {
+  name: string;
+  email: string;
+  identifier: string;
+  password: string;
+  confirmPassword: string;
+  main_unit_id: string;
+}
+
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
 export interface ThemeContextValue {

@@ -484,7 +484,7 @@
 }
 
 @media (max-width: 768px) {
-  .mr-main { padding: 12px; }
+  .mr-main { padding: 12px; padding-top: 62px; }
   .mr-header { padding: 1rem 1.25rem; }
   .mr-title { font-size: 1.15rem; }
   .mr-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0 1rem; }
@@ -497,4 +497,44 @@
   .mr-details-info { grid-template-columns: 1fr; }
   .mr-modal { width: 95vw; max-width: 95vw; }
   .mr-pagination { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px; }
+}
+
+@media (max-width: 480px) {
+  .mr-main { padding: 8px; padding-top: 58px; }
+  .mr-header { padding: 0.85rem 1rem; border-radius: 10px; }
+  .mr-title { font-size: 1rem; }
+  .mr-subtitle { font-size: 0.78rem; }
+  .mr-container { border-radius: 12px; }
+  /* Tabs */
+  .mr-tabs { padding: 0 0.75rem; }
+  .mr-tab { padding: 0.65rem 0.75rem; font-size: 0.78rem; gap: 5px; }
+  .mr-tab-badge { font-size: 10px; padding: 1px 5px; }
+  /* Filters */
+  .mr-filters { padding: 0.75rem; gap: 0.65rem; }
+  .mr-filter-group label { font-size: 10px; }
+  .mr-filter-input { padding: 7px 10px; font-size: 13px; }
+  .mr-filter-clear { padding: 7px 10px; font-size: 12px; }
+  /* Cards */
+  .mr-list { padding: 0.75rem; gap: 0.75rem; }
+  .mr-card-header { padding: 1rem; gap: 0.5rem; }
+  .mr-card-purpose { font-size: 0.9rem; }
+  .mr-card-room { font-size: 0.82rem; }
+  .mr-meta-item { font-size: 0.78rem; }
+  .mr-card-details { padding: 1rem; gap: 1rem; }
+  /* PIN */
+  .mr-pin-section { padding: 0.75rem 1rem; }
+  .mr-pin-digit { width: 38px; height: 38px; font-size: 1.1rem; border-radius: 8px; }
+  .mr-pin-digits { gap: 6px; }
+  /* Cancel button */
+  .mr-btn-cancel { min-height: 44px; font-size: 0.85rem; }
+  /* Modal full-screen */
+  .mr-modal { width: 100vw; max-width: 100vw; border-radius: 0; max-height: 100vh; }
+  .mr-modal-header { padding: 1rem 1.25rem; }
+  .mr-modal-body { padding: 1rem 1.25rem; }
+  .mr-modal-footer { padding: 0.75rem 1.25rem; }
+  .mr-modal-btn-secondary, .mr-modal-btn-danger { min-height: 44px; }
+  /* Toast */
+  .mr-toast { left: 10px; right: 10px; min-width: unset; }
+  /* Pagination */
+  .mr-pagination { padding: 8px; font-size: 13px; }
 }

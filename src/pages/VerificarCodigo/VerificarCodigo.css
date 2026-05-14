@@ -1,0 +1,99 @@
+.verify-form-container {
+  max-width: 420px;
+  text-align: center;
+}
+
+.verify-form-container .login-title,
+.verify-form-container .login-subtitle {
+  text-align: center;
+}
+
+.error-box {
+  color: #d32f2f;
+  background-color: #fdecea;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.success-box {
+  color: #2e7d32;
+  background-color: #e8f5e9;
+  padding: 10px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.otp-container {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.otp-input {
+  width: 50px;
+  height: 56px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  border: 2px solid var(--border-color, #E5E7EB);
+  border-radius: 8px;
+  outline: none;
+  background-color: var(--input-bg, #FAFAFA);
+  color: var(--text-primary, #111827);
+  transition: all 0.2s;
+}
+
+.otp-input:focus {
+  border-color: #00458E;
+  box-shadow: 0 0 0 3px rgba(0, 69, 142, 0.1);
+  background-color: var(--card-bg, white);
+}
+
+.resend-section {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--text-secondary, #6B7280);
+}
+
+.resend-link {
+  background: none;
+  border: none;
+  color: #00458E;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+
+.resend-link:hover {
+  text-decoration: underline;
+}
+
+.resend-cooldown {
+  color: var(--text-secondary, #9CA3AF);
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .otp-input {
+    width: 42px;
+    height: 48px;
+    font-size: 20px;
+  }
+
+  .otp-container {
+    gap: 6px;
+  }
+}

@@ -51,3 +51,17 @@ button { cursor: pointer; border: none; padding: 10px 24px; border-radius: 6px; 
   .cartao-footer { flex-direction: column; }
   .cartao-footer button { width: 100%; justify-content: center; }
 }
+
+@media (max-width: 480px) {
+  .cartao-reserva { padding: 12px; border-radius: 6px; margin-bottom: 10px; }
+  .user-info { gap: 10px; }
+  .avatar { width: 40px; height: 40px; }
+  .name-row h3 { font-size: 14px; }
+  .user-email { font-size: 12px; }
+  .badge { font-size: 11px; padding: 2px 8px; }
+  .cartao-body { gap: 10px; }
+  .info-item label { font-size: 11px; }
+  .info-item strong { font-size: 13px; }
+  .cartao-footer { gap: 8px; }
+  .cartao-footer button { min-height: 44px; font-size: 13px; padding: 10px 16px; }
+}
