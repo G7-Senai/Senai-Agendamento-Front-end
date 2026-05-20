@@ -3,8 +3,11 @@ import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), basicSsl()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    mode === 'development' && basicSsl(),
+  ].filter(Boolean),
   server: {
     host: true,
     proxy: {
@@ -14,4 +17,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
