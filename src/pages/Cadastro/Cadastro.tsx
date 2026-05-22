@@ -7,12 +7,13 @@ import './Cadastro.css';
 import logoAzul from '../../assets/senai-logo-azul.png';
 import logoBranco from '../../assets/senai-logo-branco.png';
 
-const ALLOWED_DOMAINS = [
-  'al.senai.br',
-  'fiea.org.br',
-  'estudante.sesisenai.org.br',
-  'teste.dev',
-];
+// TODO: descomentar antes do deploy de produção — validação de domínio desabilitada para testes
+// const ALLOWED_DOMAINS = [
+//   'al.senai.br',
+//   'fiea.org.br',
+//   'estudante.sesisenai.org.br',
+//   'teste.dev',
+// ];
 
 export function Cadastro(): React.JSX.Element {
   const navigate = useNavigate();
@@ -36,22 +37,9 @@ export function Cadastro(): React.JSX.Element {
     authService.fetchPublicUnits().then(setUnits).catch(() => {});
   }, []);
 
-  const validateEmail = (value: string) => {
-    if (!value) {
-      setEmailError('');
-      return;
-    }
-    const domain = value.split('@')[1]?.toLowerCase();
-    if (domain && !ALLOWED_DOMAINS.includes(domain)) {
-      setEmailError('Use seu e-mail institucional (@al.senai.br, @fiea.org.br ou @estudante.sesisenai.org.br)');
-    } else {
-      setEmailError('');
-    }
-  };
-
   const handleEmailChange = (value: string) => {
     setEmail(value);
-    validateEmail(value);
+    setEmailError('');
   };
 
   const formatCpf = (value: string): string => {
@@ -185,7 +173,6 @@ export function Cadastro(): React.JSX.Element {
                 />
               </div>
               {emailError && <span className="field-error">{emailError}</span>}
-              {!emailError && email && <span className="field-hint">Use seu e-mail institucional</span>}
             </div>
 
             <div className="input-group">
